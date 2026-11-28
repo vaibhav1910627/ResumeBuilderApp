@@ -13,6 +13,7 @@ import com.example.myresumeapp.data.worker.SyncResumeWorker
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.core.RepoManager.resume
 import com.google.firebase.database.database
 import com.google.firebase.storage.StorageReference
 import com.google.firebase.storage.storage
@@ -21,6 +22,7 @@ import kotlinx.coroutines.tasks.await
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 import javax.inject.Inject
+import kotlin.to
 
 class ResumeRepository @Inject constructor(
     private val resumeDao: ResumeDao,
@@ -28,7 +30,8 @@ class ResumeRepository @Inject constructor(
 ) {
     private val firebaseDatabase: DatabaseReference by lazy { Firebase.database.reference }
     private val firebaseStorage: StorageReference by lazy { Firebase.storage.reference }
-       /* these two above while creating mockk caused problem why??
+
+    /* these two above while creating mockk caused problem why??
         well resumerepo was trying to initialise firebase(specifically firebase.database.reference)
         the exact moment the repo object was created in the last setup. Since firebase relied
         on Android Os processes, it wasnt fully mocked during local unit tests of jvm..
@@ -41,28 +44,10 @@ class ResumeRepository @Inject constructor(
         }
     }
 
-    suspend fun saveResumeLocally(resume: ResumeData, localPhotoBitmap: Bitmap?) {
-        val id = resume.id.ifEmpty { UUID.randomUUID().toString() }
-        val updatedResume = resume.copy(id = id)
 
-        val entity = ResumeEntity(
-            id = id,
-            resumeJson = Gson().toJson(updatedResume),
-            isSynced = false
-        )
-
-        resumeDao.insertResume(entity)
-
-        val syncRequest = OneTimeWorkRequestBuilder<SyncResumeWorker>()
-            .setInputData(workDataOf("RESUME_ID" to id))
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-            .build()
-
-        workManager.enqueue(syncRequest)
-    }
 
     suspend fun getAllProfiles(): List<Pair<String, ResumeData>> {
-        return resumeDao.getAllProfiles().map {entity ->
+        return resumeDao.getAllProfiles().map { entity ->
             val data = Gson().fromJson(entity.resumeJson, ResumeData::class.java)
             entity.id to data
         }
@@ -70,6 +55,34 @@ class ResumeRepository @Inject constructor(
 
     suspend fun getProfileById(id: String): ResumeEntity? {
         return resumeDao.getProfileById(id)
+    }
+
+
+    // Save locally and trigger background sync
+    suspend fun saveResumeLocally(resume: ResumeData, localPhotoBitmap: Bitmap?) {
+        val id = resume.id.ifEmpty { UUID.randomUUID().toString() }
+        val updatedResume = resume.copy(id = id)
+
+        val entity = ResumeEntity(
+            id = id,
+            resumeJson = Gson().toJson(updatedResume),
+            isSynced = false,
+            lastUpdated = System.currentTimeMillis()
+        )
+        resumeDao.insertResume(entity)
+
+        val syncRequest = OneTimeWorkRequestBuilder<SyncResumeWorker>()
+            .setInputData(workDataOf("RESUME_ID" to id))
+            .setConstraints(
+                Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+            )
+            .build()
+
+        workManager.enqueueUniqueWork(
+            "sync_resume_$id",
+            androidx.work.ExistingWorkPolicy.REPLACE,
+            syncRequest
+        )
     }
 
     suspend fun createNewProfile(title: String): ResumeData {
@@ -105,11 +118,11 @@ class ResumeRepository @Inject constructor(
             id = id,
             personal = resume.personal.copy(photoUrl = photoUrl)
         )
-
-        // Save locally and trigger background sync
         saveResumeLocally(updated, null)
         return updated
     }
+
+
 
     suspend fun delete(id: String) {
         firebaseDatabase.child("users/$userID/resumes/$id").removeValue().await()
