@@ -1,5 +1,7 @@
 # 📄 Resume Builder Android App
 
+[![Android CI/CD](https://github.com/vaibhav1910627/ResumeBuilderApp/actions/workflows/android.yml/badge.svg)](https://github.com/vaibhav1910627/ResumeBuilderApp/actions/workflows/android.yml)
+
 A modern, native Android application built with **Kotlin**, **Jetpack Compose**, and **Dagger Hilt** featuring **Multiple Resume Profiles (Draft Manager)**, an **ATS Resume Completeness Engine**, **Spring-Physics Step Bar**, **Auth Theme**, **3D Hedgehog Mascot**, **Android 15 Edge-to-Edge Insets**, **Offline-First Architecture (Room Database v2 + WorkManager)**, **Home Screen Glance Widget**, **Compose UI Testing**, and an automated **CI/CD Pipeline (GitHub Actions)**. Allows users to create, preview, and export professional resumes as formatted PDFs, with automatic background synchronization to **Firebase**.
 
 ---
@@ -96,6 +98,36 @@ com.example.myresumeapp/
 ├── widget/                     # Jetpack Glance Home Screen AppWidget & Receiver
 ├── MainActivity.kt             # Entry activity
 └── MyResumeAppApplication.kt   # Hilt application container (@HiltAndroidApp)
+```
+
+---
+
+## 🔄 Architecture & Offline Sync Flow
+
+Here is how data flows from the Jetpack Compose UI through the MVVM architecture, leveraging Room for offline persistence and WorkManager for debounced background synchronization to Firebase:
+
+```mermaid
+graph TD
+    UI[Jetpack Compose UI] -->|User Input / Edit| VM[ResumeViewModel]
+    VM -->|Calls saveResumeLocally| REPO[ResumeRepository]
+    
+    subgraph Offline-First Local Layer
+        ROOM[(Room Database)] -.->|Reactive StateFlow Emission| UI
+        GW[Glance Home Widget] -.->|Reads Local Data| ROOM
+        REPO -->|Insert & Set isSynced=false| ROOM
+        REPO -->|Debounced Unique Work| WM[WorkManager]
+    end
+    
+    subgraph Background Sync Layer
+        WM -->|Network Connected| WORKER[SyncResumeWorker]
+        WORKER -->|Fetch Local Entity| ROOM
+        WORKER -->|Check Auth State| AUTH{Is Logged In?}
+        AUTH -->|Guest Mode| ROOM_SYNC[Mark isSynced=true locally]
+        AUTH -->|Authenticated| FB[Firebase Realtime Database]
+        FB -->|Success| ROOM_SYNC
+        FB -->|Failure / Offline| RETRY["Result.retry()"]
+        RETRY -.->|WorkManager Backoff| WM
+    end
 ```
 
 ---
