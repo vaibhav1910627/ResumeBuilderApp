@@ -44,6 +44,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +65,7 @@ import com.example.myresumeapp.components.LocalAtsScore
 import com.example.myresumeapp.components.LocalCoroutineScope
 import com.example.myresumeapp.components.LocalCurrentStepIndex
 import com.example.myresumeapp.components.LocalDrawerState
+import com.example.myresumeapp.components.LocalIsSynced
 import com.example.myresumeapp.components.LocalOnAtsClick
 import com.example.myresumeapp.components.LocalOnStepSelected
 import com.example.myresumeapp.components.LocalStepProgress
@@ -84,6 +86,9 @@ import com.example.myresumeapp.feature.editor.SkillScreen
 import com.example.myresumeapp.feature.viewmodel.ResumeViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 
 object Routes {
     const val SIGNUP = "signup"
@@ -290,12 +295,14 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
 
     val currentStepIndex = editorRoutes.indexOf(currentRoute).coerceAtLeast(0)
     val currentProgress = (currentStepIndex + 1).toFloat() / editorRoutes.size
+    val isSynced by resumeViewModel.isSynced.collectAsState()
     if (showDrawer) {
         CompositionLocalProvider(
             LocalDrawerState provides drawerState,
             LocalCoroutineScope provides scope,
             LocalAtsScore provides atsResult.overallScore,
             LocalOnAtsClick provides {showAtsSheet = true},
+            LocalIsSynced provides isSynced,
             LocalStepProgress provides currentProgress,
             LocalCurrentStepIndex provides currentStepIndex,
             LocalOnStepSelected provides {targetIndex ->
@@ -352,7 +359,12 @@ fun ResumeNavHost(
         LocalAtsScore provides atsResult.overallScore,
         LocalOnAtsClick provides { showAtsSheet = true }
     ) {
-        NavHost(navController, startDestination = Routes.SIGNUP) {
+        NavHost(navController, startDestination = Routes.SIGNUP,
+            enterTransition = { fadeIn(animationSpec = tween(300)) },
+            exitTransition = { fadeOut(animationSpec = tween(300)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(300)) },
+            popExitTransition = { fadeOut(animationSpec = tween(300)) }
+        ) {
             composable(Routes.SIGNUP) {
                 SignupScreen(
                     onSignupSuccess = { navController.navigate(Routes.PERSONAL) },
