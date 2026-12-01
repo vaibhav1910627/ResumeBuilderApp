@@ -22,19 +22,39 @@ class SyncResumeWorker @AssistedInject constructor(
 ): CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+
+            val resumeId = inputData.getString("RESUME_ID")
+            val entity = if (resumeId != null) {
+                resumeDao.getProfileById(resumeId)
+            }else
+             {
+                resumeDao.getResume()
+            }
+                ?: return Result.success()
         return try {
-            val entity = resumeDao.getResume() ?: return Result.success()
             val resume = Gson().fromJson(entity.resumeJson, ResumeData::class.java)
 
+            val currentUser = Firebase.auth.currentUser
+            if (currentUser == null) {
+                val syncedEntity = entity.copy(isSynced = true)
+//                resumeDao.updateSyncStatus(entity.id, true)
+                resumeDao.insertResume(syncedEntity)
+                return Result.success()
+
+            }
+
+            val userID = currentUser.uid
             val firebaseDatabase = Firebase.database.reference
-            val userID = Firebase.auth.currentUser?.uid ?: "guest"
 
             firebaseDatabase.child("users/$userID/resumes/${entity.id}").setValue(resume).await()
 
-            resumeDao.updateSyncStatus(entity.id, true)
+            val syncedEntity = entity.copy(isSynced = true)
+            resumeDao.insertResume(syncedEntity)
 
             Result.success()
         } catch (e: Exception) {
+            e.printStackTrace()
+            resumeDao.updateSyncStatus(entity.id, false)
             Result.retry()
         }
     }

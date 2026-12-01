@@ -2,6 +2,7 @@ package com.example.myresumeapp.feature.viewmodel
 
 //import androidx.wear.compose.foundation.size
 //import ResumeRepository
+import kotlinx.coroutines.flow.flatMapLatest
 import com.example.myresumeapp.data.repository.ResumeRepository
 import android.app.Application
 import android.app.Person
@@ -11,6 +12,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -31,6 +33,14 @@ import com.example.myresumeapp.data.model.ResumeData
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -46,9 +56,27 @@ class ResumeViewModel @Inject constructor (
     companion object {
         private const val RESUME_STATE_KEY = "resume_data_state"
     }
+    private val _uiState = MutableStateFlow(
+        UiState(resume = savedStateHandle.get<ResumeData>(RESUME_STATE_KEY) ?: ResumeData())
+    )
     private val internalUiState = mutableStateOf(UiState(resume = savedStateHandle.get<ResumeData>(RESUME_STATE_KEY) ?: ResumeData()))
     val uiState: UiState get() = internalUiState.value
+    val isSynced: StateFlow<Boolean> = _uiState
+        .map {it.resume.id}
+        .flatMapLatest {id ->
+            if(id.isBlank()) {
+                resumeRepository.getResumeFlow()
 
+            } else {
+                resumeRepository.getProfileFlow(id)
+            }
+        }
+        .map { it?.isSynced ?: true}
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = true
+        )
     private fun updateResumeState(newResume: ResumeData) {
         internalUiState.value = internalUiState.value.copy(resume = newResume)
         savedStateHandle[RESUME_STATE_KEY] = newResume
@@ -693,6 +721,24 @@ class ResumeViewModel @Inject constructor (
 
     init {
         loadProfiles()
+
+        viewModelScope.launch(Dispatchers.IO) {
+            _uiState
+                .map {it.resume}
+                .distinctUntilChanged()
+                .drop(1)
+                .debounce(1000L)
+                .collect { updatedResume ->
+                    val saved = resumeRepository.saveResumeLocally(updatedResume, null)
+
+                    if (internalUiState.value.resume.id != saved.id) {
+                        internalUiState.value = internalUiState.value.copy(
+                            resume = internalUiState.value.resume.copy(id = saved.id)
+                        )
+                    }
+                    resumeRepository.saveResumeLocally(updatedResume, null)
+                }
+        }
     }
 
     fun loadProfiles() {

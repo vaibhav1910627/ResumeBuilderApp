@@ -12,7 +12,7 @@ data class ResumeEntity(
     val id: String,
     val profileTitle: String = "My Resume",
     val resumeJson: String,
-    val isSynced: Boolean = false,
+    val isSynced: Boolean = true,
     val lastUpdated: Long = System.currentTimeMillis()
 )
 

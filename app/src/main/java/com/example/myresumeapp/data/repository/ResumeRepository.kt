@@ -18,6 +18,7 @@ import com.google.firebase.database.database
 import com.google.firebase.storage.StorageReference
 import com.google.firebase.storage.storage
 import com.google.gson.Gson
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.tasks.await
 import java.io.ByteArrayOutputStream
 import java.util.UUID
@@ -44,6 +45,13 @@ class ResumeRepository @Inject constructor(
         }
     }
 
+    fun getResumeFlow() : Flow<ResumeEntity?> {
+        return resumeDao.getResumeFlow()
+    }
+
+    fun getProfileFlow(id: String): Flow<ResumeEntity?> {
+        return resumeDao.getProfileFlow(id)
+    }
 
 
     suspend fun getAllProfiles(): List<Pair<String, ResumeData>> {
@@ -59,18 +67,25 @@ class ResumeRepository @Inject constructor(
 
 
     // Save locally and trigger background sync
-    suspend fun saveResumeLocally(resume: ResumeData, localPhotoBitmap: Bitmap?) {
+    suspend fun saveResumeLocally(resume: ResumeData, localPhotoBitmap: Bitmap?): ResumeData {
         val id = resume.id.ifEmpty { UUID.randomUUID().toString() }
         val updatedResume = resume.copy(id = id)
 
+        val isUserLoggedIn = Firebase.auth.currentUser != null
         val entity = ResumeEntity(
             id = id,
             resumeJson = Gson().toJson(updatedResume),
-            isSynced = false,
+            isSynced = !isUserLoggedIn,
             lastUpdated = System.currentTimeMillis()
         )
         resumeDao.insertResume(entity)
 
+        if (isUserLoggedIn) {
+            enqueueSyncWorker(id)
+        }
+        return updatedResume
+    }
+    fun enqueueSyncWorker(id: String) {
         val syncRequest = OneTimeWorkRequestBuilder<SyncResumeWorker>()
             .setInputData(workDataOf("RESUME_ID" to id))
             .setConstraints(
@@ -124,6 +139,14 @@ class ResumeRepository @Inject constructor(
 
 
 
+    suspend fun syncAllGuestProfilesToCloud() {
+        if (Firebase.auth.currentUser == null) return
+        val allLocal = resumeDao.getAllProfiles()
+        allLocal.forEach { entity ->
+            resumeDao.updateSyncStatus(entity.id, false)
+            enqueueSyncWorker(entity.id)
+        }
+    }
     suspend fun delete(id: String) {
         firebaseDatabase.child("users/$userID/resumes/$id").removeValue().await()
         runCatching { firebaseStorage.child("users/$userID/$id/photo.jpg").delete().await() }

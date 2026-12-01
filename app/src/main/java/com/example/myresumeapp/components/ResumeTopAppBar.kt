@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
@@ -56,6 +57,8 @@ val LocalStepProgress = compositionLocalOf<Float?> { null }
 
 val LocalOnStepSelected = compositionLocalOf<((Int) -> Unit)?> { null }
 val LocalCurrentStepIndex = compositionLocalOf<Int?> { null }
+
+val LocalIsSynced = compositionLocalOf<Boolean> { true }
 
 val FlourescentGreen = Color(0xFF2B3A55)
 
@@ -271,6 +274,33 @@ fun ResumeTopAppBar(
                 }
             },
             actions = {
+
+                val isSynced = LocalIsSynced.current
+                val syncColor = if (isSynced) Color(0xFF10B981) else Color(0xFFF59E0B)
+                val syncText = if (isSynced) "Synced" else "Pending"
+
+                Surface(
+                    color = syncColor.copy(alpha = 0.15f),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.padding(end = 4.dp)
+
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Box(modifier = Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(syncColor))
+                        Text(syncText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = syncColor,
+                            fontWeight = FontWeight.Bold)
+                    }
+                }
+
                 if (currentAtsScore != null && currentOnAtsClick != null) {
                     AssistChip(
                         onClick = currentOnAtsClick,

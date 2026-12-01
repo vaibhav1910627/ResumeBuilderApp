@@ -295,7 +295,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
 
     val currentStepIndex = editorRoutes.indexOf(currentRoute).coerceAtLeast(0)
     val currentProgress = (currentStepIndex + 1).toFloat() / editorRoutes.size
-    val isSynced by resumeViewModel.isSynced.collectAsState()
+    val isSynced by resumeViewModel.isSynced.collectAsState(initial = true)
     if (showDrawer) {
         CompositionLocalProvider(
             LocalDrawerState provides drawerState,

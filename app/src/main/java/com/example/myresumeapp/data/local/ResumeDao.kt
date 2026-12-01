@@ -13,6 +13,8 @@ interface ResumeDao {
     @Query("Select * FROM resume_table")
     suspend fun getAllProfiles(): List<ResumeEntity>
 
+    @Query("SELECT * FROM resume_table WHERE id  = :id")
+    fun getProfileFlow(id: String): Flow<ResumeEntity?>
     @Query("Select * FROM resume_table WHERE id = :id")
     suspend fun getProfileById(id: String): ResumeEntity?
 
