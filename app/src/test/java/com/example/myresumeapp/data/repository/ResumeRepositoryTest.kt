@@ -71,13 +71,13 @@ class ResumeRepositoryTest {
         //Arrange
         val resumeData = ResumeData(id = "456")
         coEvery { resumeDao.insertResume(any()) } just runs
-        every {workManager.enqueue(any<androidx.work.WorkRequest>()) } returns mockk()
+        every {workManager.enqueueUniqueWork(any(), any(), any<androidx.work.OneTimeWorkRequest>()) } returns mockk()
 
         //Act
         repository.saveResumeLocally(resumeData, null)
 
         //assert
         coVerify(exactly = 1) { resumeDao.insertResume(any()) }
-        verify(exactly = 1) {workManager.enqueue(any<androidx.work.WorkRequest>()) }
+        verify(exactly = 1) {workManager.enqueueUniqueWork(any(), any(), any<androidx.work.OneTimeWorkRequest>()) }
     }
 }

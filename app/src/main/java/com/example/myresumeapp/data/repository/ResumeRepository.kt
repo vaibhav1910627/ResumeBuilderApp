@@ -80,7 +80,7 @@ class ResumeRepository @Inject constructor(
         val updatedResume = resume.copy(id = id)
 
         val isUserLoggedIn = runCatching { Firebase.auth.currentUser != null }.getOrDefault(false)
-        var initialSynced = !isUserLoggedIn
+        var initialSynced = false
         if (isUserLoggedIn) {
             // Try an immediate write to Firebase if online for instant UI feedback
             try {
