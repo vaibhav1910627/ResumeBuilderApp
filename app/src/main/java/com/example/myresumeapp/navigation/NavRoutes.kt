@@ -2,6 +2,7 @@ package com.example.myresumeapp.navigation
 
 import android.R.attr.id
 import android.R.attr.onClick
+import android.widget.Toast
 import androidx.activity.compose.LocalActivityResultRegistryOwner.provides
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -89,6 +90,10 @@ import kotlinx.coroutines.launch
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.ExitToApp
+import com.google.firebase.auth.auth
 
 object Routes {
     const val SIGNUP = "signup"
@@ -163,112 +168,161 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
 
     val drawerContent: @Composable () -> Unit = {
         ModalDrawerSheet {
-            Spacer(modifier = androidx.compose.ui.Modifier.height(24.dp))
-            Text(
-                "My resume Builder",
-                modifier = androidx.compose.ui.Modifier.padding(horizontal = 16.dp),
-                style = MaterialTheme.typography.titleLarge
-            )
-            Spacer(modifier = androidx.compose.ui.Modifier.height(12.dp))
-            HorizontalDivider()
-            Spacer(modifier = androidx.compose.ui.Modifier.height(8.dp))
-
-            Card(
-                onClick = {
-                    scope.launch { drawerState.close() }
-                    showAtsSheet = true
-                },
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .verticalScroll(rememberScrollState())
             ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column {
-                        Text("ATS Completeness", style = MaterialTheme.typography.labelMedium)
-                        Text(
-                            "${atsResult.overallScore}% • ${atsResult.grade}",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Icon(imageVector = Icons.Default.Analytics, contentDescription = "ATS Score")
-                    TextButton(onClick = {
+                Spacer(modifier = androidx.compose.ui.Modifier.height(24.dp))
+                Text(
+                    "My resume Builder",
+                    modifier = androidx.compose.ui.Modifier.padding(horizontal = 16.dp),
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Spacer(modifier = androidx.compose.ui.Modifier.height(12.dp))
+                HorizontalDivider()
+                Spacer(modifier = androidx.compose.ui.Modifier.height(8.dp))
+
+                Card(
+                    onClick = {
                         scope.launch { drawerState.close() }
-                        resumeViewModel.autofillSampleData()
+                        showAtsSheet = true
                     },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("✨Autofill Sample Resume Data", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                        Column {
+                            Text("ATS Completeness", style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                "${atsResult.overallScore}% • ${atsResult.grade}",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Default.Analytics,
+                            contentDescription = "ATS Score"
+                        )
+                        TextButton(
+                            onClick = {
+                                scope.launch { drawerState.close() }
+                                resumeViewModel.autofillSampleData()
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                        ) {
+                            Text(
+                                "✨Autofill Sample Resume Data",
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
-            }
-            Spacer(modifier = androidx.compose.ui.Modifier.height(8.dp))
+                Spacer(modifier = androidx.compose.ui.Modifier.height(8.dp))
 
-            val navItems = listOf(
-                Triple("Personal Details", Routes.PERSONAL, Default.Person),
-                Triple("Career Objective", Routes.CAREER, Default.Star),
-                Triple("Skills", Routes.SKILLS, Default.Build),
-                Triple("Higher Education", Routes.HIGHEREDUCATION, Default.School),
-                Triple("Experience", Routes.EXPERIENCE, Default.Work),
-                Triple("Projects", Routes.PROJECT, Default.Code),
-                Triple("Achievements", Routes.ACHIEVEMENTS, Default.CheckCircle),
-                Triple("Certificates", Routes.CERTIFICATES, Default.Check),
-                Triple("Languages", Routes.LANGUAGE, Default.Info),
-                Triple("Preview & Export", Routes.PREVIEW, Default.Share)
-            )
+                val navItems = listOf(
+                    Triple("Personal Details", Routes.PERSONAL, Default.Person),
+                    Triple("Career Objective", Routes.CAREER, Default.Star),
+                    Triple("Skills", Routes.SKILLS, Default.Build),
+                    Triple("Higher Education", Routes.HIGHEREDUCATION, Default.School),
+                    Triple("Experience", Routes.EXPERIENCE, Default.Work),
+                    Triple("Projects", Routes.PROJECT, Default.Code),
+                    Triple("Achievements", Routes.ACHIEVEMENTS, Default.CheckCircle),
+                    Triple("Certificates", Routes.CERTIFICATES, Default.Check),
+                    Triple("Languages", Routes.LANGUAGE, Default.Info),
+                    Triple("Preview & Export", Routes.PREVIEW, Default.Share)
+                )
 
-            navItems.forEach { (title, route, icon) ->
-                val isSelected = currentRoute == route
-                NavigationDrawerItem(
-                    icon = {
-                        Icon(icon, contentDescription = title)
-                    },
-                    label = { Text(title) },
-                    selected = isSelected,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        if (!isSelected) {
-                            navController.navigate(route) {
-                                popUpTo(navController.graph.startDestinationId) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
+                navItems.forEach { (title, route, icon) ->
+                    val isSelected = currentRoute == route
+                    NavigationDrawerItem(
+                        icon = {
+                            Icon(icon, contentDescription = title)
+                        },
+                        label = { Text(title) },
+                        selected = isSelected,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            if (!isSelected) {
+                                navController.navigate(route) {
+                                    popUpTo(navController.graph.startDestinationId) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
 //                                restoreState = true
+                                }
                             }
-                        }
-                    },
-                    modifier = androidx.compose.ui.Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                        },
+                        modifier = androidx.compose.ui.Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
+
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                HorizontalDivider()
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    "Resume Profiles",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                 )
 
+                resumeViewModel.profilesList.value.forEach { (id, title) ->
+                    NavigationDrawerItem(
+                        icon = { Icon(Icons.Default.Person, contentDescription = null) },
+                        label = { Text(title, maxLines = 1) },
+                        selected = resumeViewModel.uiState.resume.id == id,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            resumeViewModel.switchProfile(id)
+                        },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+                HorizontalDivider()
+                Spacer(modifier = Modifier.height(8.dp))
+
+                if (!resumeViewModel.isGuestMode) {
+                    NavigationDrawerItem(
+                        icon = {
+                            Icon(
+                                Icons.Default.ExitToApp,
+                                contentDescription = "Sign Out"
+                            )
+                        },
+                        label = {
+                            Text(
+                                "Sign Out",
+                                color = MaterialTheme.colorScheme.error,
+                                fontWeight = FontWeight.Bold
+                            )
+                        },
+                        selected = false,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+
+                            com.google.firebase.Firebase.auth.signOut()
+                            navController.navigate(Routes.SIGNUP) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
+                }
+                Spacer(modifier = Modifier.height(24.dp))
             }
-            Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider()
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text("Resume Profiles",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-            )
-
-            resumeViewModel.profilesList.value.forEach { (id, title) ->
-                NavigationDrawerItem(
-                    icon = { Icon(Icons.Default.Person, contentDescription = null) },
-                    label = { Text(title, maxLines = 1) },
-                    selected = resumeViewModel.uiState.resume.id == id,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        resumeViewModel.switchProfile(id)
-                    },
-                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                )
-            }
-
             TextButton(
                 onClick = {
                     scope.launch { drawerState.close() }
@@ -285,7 +339,11 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
-                Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Create New Profile", fontWeight = FontWeight.Bold)
             }
@@ -301,15 +359,15 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             LocalDrawerState provides drawerState,
             LocalCoroutineScope provides scope,
             LocalAtsScore provides atsResult.overallScore,
-            LocalOnAtsClick provides {showAtsSheet = true},
+            LocalOnAtsClick provides { showAtsSheet = true },
             LocalIsSynced provides isSynced,
             LocalStepProgress provides currentProgress,
             LocalCurrentStepIndex provides currentStepIndex,
-            LocalOnStepSelected provides {targetIndex ->
+            LocalOnStepSelected provides { targetIndex ->
                 val targetRoute = editorRoutes.getOrNull(targetIndex)
                 if (targetRoute != null && targetRoute != currentRoute) {
                     navController.navigate(targetRoute) {
-                        popUpTo(Routes.PERSONAL) {inclusive = false }
+                        popUpTo(Routes.PERSONAL) { inclusive = false }
                         launchSingleTop = true
                     }
                 }
@@ -359,7 +417,8 @@ fun ResumeNavHost(
         LocalAtsScore provides atsResult.overallScore,
         LocalOnAtsClick provides { showAtsSheet = true }
     ) {
-        NavHost(navController, startDestination = Routes.SIGNUP,
+        NavHost(
+            navController, startDestination = Routes.SIGNUP,
             enterTransition = { fadeIn(animationSpec = tween(300)) },
             exitTransition = { fadeOut(animationSpec = tween(300)) },
             popEnterTransition = { fadeIn(animationSpec = tween(300)) },
@@ -367,16 +426,41 @@ fun ResumeNavHost(
         ) {
             composable(Routes.SIGNUP) {
                 SignupScreen(
-                    onSignupSuccess = { navController.navigate(Routes.PERSONAL) },
+                    onSignUp = { email, password, onSuccess, onError ->
+
+                        resumeViewModel.signUp( email, password,
+                            onSuccess = {
+                                resumeViewModel.isGuestMode = false
+
+
+                                navController.navigate(Routes.PERSONAL) {
+                                    popUpTo(Routes.SIGNUP) { inclusive = true }
+                                }
+                            },
+                            onError = { error ->
+//                                Toast.makeText("Something went wrong")
+                            }
+                        )
+                    },
                     onNavigateToLogin = { navController.navigate(Routes.LOGIN) },
-                    onGuestLogin = { navController.navigate(Routes.PERSONAL) }
+                    onGuestLogin = {
+                        resumeViewModel.isGuestMode = true
+                        navController.navigate(Routes.PERSONAL)
+                    }
                 )
             }
             composable(Routes.LOGIN) {
                 LoginScreen(
-                    onLoginSuccess = { navController.navigate(Routes.PERSONAL) },
+                    onLoginSuccess = {
+                        resumeViewModel.isGuestMode = false
+                        resumeViewModel.syncAllGuestProfilesToCloud()
+                        navController.navigate(Routes.PERSONAL)
+                    },
                     onNavigateToSignup = { navController.navigate(Routes.SIGNUP) },
-                    onGuestLogin = { navController.navigate(Routes.PERSONAL) }
+                    onGuestLogin = {
+                        resumeViewModel.isGuestMode = true
+                        navController.navigate(Routes.PERSONAL)
+                    }
                 )
             }
 
@@ -495,9 +579,10 @@ fun ResumeNavHost(
             composable(Routes.PREVIEW) {
                 PreviewScreen(
                     uiState = resumeViewModel.uiState,
-                    onEdit = { navController.navigate(Routes.PERSONAL) {
-                        popUpTo(Routes.PERSONAL) { inclusive = true }
-                    }
+                    onEdit = {
+                        navController.navigate(Routes.PERSONAL) {
+                            popUpTo(Routes.PERSONAL) { inclusive = true }
+                        }
                     },
                     onDelete = {
                         resumeViewModel.deleteAll {

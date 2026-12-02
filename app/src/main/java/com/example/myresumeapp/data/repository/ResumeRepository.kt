@@ -24,12 +24,19 @@ import java.io.ByteArrayOutputStream
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.to
-
+import com.example.myresumeapp.BuildConfig
 class ResumeRepository @Inject constructor(
     private val resumeDao: ResumeDao,
     private val workManager: WorkManager
 ) {
-    private val firebaseDatabase: DatabaseReference by lazy { Firebase.database.reference }
+    private val firebaseDatabase: DatabaseReference by lazy {
+        val dbUrl = BuildConfig.FIREBASE_DB_URL
+        if (dbUrl.isNotBlank()) {
+            Firebase.database(dbUrl).reference
+        } else {
+            Firebase.database.reference
+        }
+    }
     private val firebaseStorage: StorageReference by lazy { Firebase.storage.reference }
 
     /* these two above while creating mockk caused problem why??
@@ -37,7 +44,8 @@ class ResumeRepository @Inject constructor(
         the exact moment the repo object was created in the last setup. Since firebase relied
         on Android Os processes, it wasnt fully mocked during local unit tests of jvm..
         we initialized by lazy to delay the initialization until a method actually uses it...*/
-    private val userID: String get() = Firebase.auth.currentUser?.uid ?: "guest"
+    private val userID: String
+        get() = runCatching { Firebase.auth.currentUser?.uid }.getOrNull() ?: "guest"
 
     suspend fun getLocalResume(): ResumeData? {
         return resumeDao.getResume()?.let { entity ->
@@ -45,7 +53,7 @@ class ResumeRepository @Inject constructor(
         }
     }
 
-    fun getResumeFlow() : Flow<ResumeEntity?> {
+    fun getResumeFlow(): Flow<ResumeEntity?> {
         return resumeDao.getResumeFlow()
     }
 
@@ -71,7 +79,23 @@ class ResumeRepository @Inject constructor(
         val id = resume.id.ifEmpty { UUID.randomUUID().toString() }
         val updatedResume = resume.copy(id = id)
 
-        val isUserLoggedIn = Firebase.auth.currentUser != null
+        val isUserLoggedIn = runCatching { Firebase.auth.currentUser != null }.getOrDefault(false)
+        var initialSynced = !isUserLoggedIn
+        if (isUserLoggedIn) {
+            // Try an immediate write to Firebase if online for instant UI feedback
+            try {
+                val userID = runCatching { Firebase.auth.currentUser!!.uid }.getOrNull()
+                if (userID != null) {
+                    Firebase.database.reference.child("users/$userID/resumes/$id")
+                        .setValue(updatedResume).await()
+                    initialSynced = true // Successfully synced instantly!
+                }
+            } catch (e: Exception) {
+                // Offline or network error: leave as pending, WorkManager will retry later
+                android.util.Log.e("ResumeRepository", "Instant Firebase sync failed", e)
+                initialSynced = false
+            }
+        }
         val entity = ResumeEntity(
             id = id,
             resumeJson = Gson().toJson(updatedResume),
@@ -80,11 +104,12 @@ class ResumeRepository @Inject constructor(
         )
         resumeDao.insertResume(entity)
 
-        if (isUserLoggedIn) {
+        if (!initialSynced) {
             enqueueSyncWorker(id)
         }
         return updatedResume
     }
+
     fun enqueueSyncWorker(id: String) {
         val syncRequest = OneTimeWorkRequestBuilder<SyncResumeWorker>()
             .setInputData(workDataOf("RESUME_ID" to id))
@@ -102,8 +127,12 @@ class ResumeRepository @Inject constructor(
 
     suspend fun createNewProfile(title: String): ResumeData {
         val newId = UUID.randomUUID().toString()
-        val newResume = ResumeData(id = newId, personal = com.example.myresumeapp.data.model.PersonalDetails(name = title))
-        val entity = ResumeEntity(id = newId, profileTitle = title, resumeJson = Gson().toJson(newResume))
+        val newResume = ResumeData(
+            id = newId,
+            personal = com.example.myresumeapp.data.model.PersonalDetails(name = title)
+        )
+        val entity =
+            ResumeEntity(id = newId, profileTitle = title, resumeJson = Gson().toJson(newResume))
         resumeDao.insertResume(entity)
         return newResume
     }
@@ -113,8 +142,15 @@ class ResumeRepository @Inject constructor(
     }
 
     suspend fun createOrUpdate(resume: ResumeData, localPhotoBitmap: Bitmap?): ResumeData {
+        val currentUser = Firebase.auth.currentUser
         val id = resume.id.ifEmpty {
-            firebaseDatabase.child("users/$userID/resumes").push().key ?: UUID.randomUUID().toString()
+            if (currentUser != null) {
+                runCatching {
+                    firebaseDatabase.child("users/${currentUser.uid}/resumes").push().key
+                }.getOrNull() ?: UUID.randomUUID().toString()
+            } else {
+                UUID.randomUUID().toString()
+            }
         }
 
         var photoUrl = resume.personal.photoUrl
@@ -138,17 +174,28 @@ class ResumeRepository @Inject constructor(
     }
 
 
-
     suspend fun syncAllGuestProfilesToCloud() {
-        if (Firebase.auth.currentUser == null) return
+        val isUserLoggedIn = runCatching { Firebase.auth.currentUser != null }.getOrDefault(false)
+        if (!isUserLoggedIn) return
         val allLocal = resumeDao.getAllProfiles()
         allLocal.forEach { entity ->
             resumeDao.updateSyncStatus(entity.id, false)
             enqueueSyncWorker(entity.id)
         }
     }
+
     suspend fun delete(id: String) {
-        firebaseDatabase.child("users/$userID/resumes/$id").removeValue().await()
-        runCatching { firebaseStorage.child("users/$userID/$id/photo.jpg").delete().await() }
+        val currentUser = Firebase.auth.currentUser ?: return
+        val userID = currentUser.uid
+        try {
+            firebaseDatabase.child("users/$userID/resumes/$id").removeValue().await()
+        } catch (e: Exception) {
+            android.util.Log.e("ResumeRepository", "Database delete failed", e)
+        }
+        runCatching {
+            firebaseStorage.child("users/$userID/$id/photo.jpg").delete().await()
+        }.onFailure {
+            android.util.Log.e("ResumeRepository", "Storage delete failed", it)
+        }
     }
 }

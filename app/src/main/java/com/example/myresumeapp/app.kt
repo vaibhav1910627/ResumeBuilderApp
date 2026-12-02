@@ -14,11 +14,11 @@ class app: Application() {
     override fun onCreate() {
         super.onCreate()
         FirebaseApp.initializeApp(this)
-        CoroutineScope(Dispatchers.IO).launch {
-            runCatching {
-                Firebase.auth.signInAnonymously().await()
-            }
-        }
+//        CoroutineScope(Dispatchers.IO).launch {
+//            runCatching {
+//                Firebase.auth.signInAnonymously().await()
+//            }
+//        }
     }
 
 }

@@ -27,7 +27,7 @@ import com.example.myresumeapp.components.HedgehogMascot
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignupScreen(
-    onSignupSuccess: () -> Unit,
+    onSignUp: (String, String, () -> Unit, (String) -> Unit) -> Unit,
     onNavigateToLogin: () -> Unit,
     onGuestLogin: () -> Unit
 ) {
@@ -187,7 +187,14 @@ fun SignupScreen(
                         Button(
                             onClick = {
                                 if (password == confirmPassword && email.isNotBlank() && name.isNotBlank()) {
-                                    onSignupSuccess()
+                                    onSignUp(
+                                        email,
+                                        password,
+                                        {
+                                            //success callback being handled in navroutes
+                                        },
+                                        { errorMsg -> /* handle error if desired */ }
+                                    )
                                 }
                             },
                             enabled = name.isNotBlank() && email.isNotBlank() && password.length >= 6 && password == confirmPassword,

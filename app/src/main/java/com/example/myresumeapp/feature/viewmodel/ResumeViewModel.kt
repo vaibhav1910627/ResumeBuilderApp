@@ -6,13 +6,17 @@ import kotlinx.coroutines.flow.flatMapLatest
 import com.example.myresumeapp.data.repository.ResumeRepository
 import android.app.Application
 import android.app.Person
+import androidx.glance.color.DynamicThemeColorProviders.onError
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.glance.color.DynamicThemeColorProviders.onError
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -30,6 +34,8 @@ import com.example.myresumeapp.core.utils.toSoftwareBitmap
 import com.example.myresumeapp.data.model.CareerObjective
 import com.example.myresumeapp.data.model.PersonalDetails
 import com.example.myresumeapp.data.model.ResumeData
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +48,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -56,13 +63,19 @@ class ResumeViewModel @Inject constructor (
     companion object {
         private const val RESUME_STATE_KEY = "resume_data_state"
     }
+
+    var isGuestMode by mutableStateOf(false)
+//        private set
+
+//    fun setGuestMode(isGuest: Boolean) {
+//        isGuestMode = isGuest
+//    }
     private val _uiState = MutableStateFlow(
         UiState(resume = savedStateHandle.get<ResumeData>(RESUME_STATE_KEY) ?: ResumeData())
     )
     private val internalUiState = mutableStateOf(UiState(resume = savedStateHandle.get<ResumeData>(RESUME_STATE_KEY) ?: ResumeData()))
     val uiState: UiState get() = internalUiState.value
-    val isSynced: StateFlow<Boolean> = _uiState
-        .map {it.resume.id}
+    val isSynced: StateFlow<Boolean> = snapshotFlow { internalUiState.value.resume.id }
         .flatMapLatest {id ->
             if(id.isBlank()) {
                 resumeRepository.getResumeFlow()
@@ -71,12 +84,34 @@ class ResumeViewModel @Inject constructor (
                 resumeRepository.getProfileFlow(id)
             }
         }
-        .map { it?.isSynced ?: true}
+        .map { entity ->
+            val isUserLoggedIn = Firebase.auth.currentUser != null
+            if (isGuestMode) {
+                true
+            } else {
+                entity?.isSynced ?: false
+            }
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = true
         )
+
+    init {
+        loadProfiles()
+
+        viewModelScope.launch(Dispatchers.IO) {
+            _uiState
+                .map {it.resume}
+                .distinctUntilChanged()
+                .drop(1)
+                .debounce(1000L)
+                .collect { updatedResume ->
+                    resumeRepository.createOrUpdate(updatedResume, null)
+                }
+        }
+    }
     private fun updateResumeState(newResume: ResumeData) {
         internalUiState.value = internalUiState.value.copy(resume = newResume)
         savedStateHandle[RESUME_STATE_KEY] = newResume
@@ -90,6 +125,37 @@ class ResumeViewModel @Inject constructor (
         internalUiState.value = internalUiState.value.copy(localPhotoUri = uri)
 
     }
+
+    fun signUp(email: String, password: String, onSuccess: () -> Unit, onError: (String) -> Unit) {
+        viewModelScope.launch {
+            runCatching {
+                Firebase.auth.createUserWithEmailAndPassword(email, password).await()
+            }.onSuccess {
+                isGuestMode = false
+                syncAllGuestProfilesToCloud()
+                onSuccess()
+            }.onFailure {
+                onError(it.localizedMessage ?: "Sign up failed")
+            }
+        }
+    }
+
+    fun signIn(email: String, password: String, onSuccess: () -> Unit, onError: (String) -> Unit) {
+        viewModelScope.launch {
+            runCatching {
+                Firebase.auth.signInWithEmailAndPassword(email, password).await()
+
+            }.onSuccess {
+                isGuestMode = false
+                syncAllGuestProfilesToCloud()
+                onSuccess()
+            }.onFailure {
+                onError(it.localizedMessage ?: "Sign in failed")
+            }
+        }
+    }
+
+
 
     //it converts a file path into a bitmap(actual image pixels) to show us, and also handles different android versions..
 
@@ -719,27 +785,6 @@ class ResumeViewModel @Inject constructor (
 
     val profilesList = mutableStateOf<List<Pair<String, String>>>(emptyList())
 
-    init {
-        loadProfiles()
-
-        viewModelScope.launch(Dispatchers.IO) {
-            _uiState
-                .map {it.resume}
-                .distinctUntilChanged()
-                .drop(1)
-                .debounce(1000L)
-                .collect { updatedResume ->
-                    val saved = resumeRepository.saveResumeLocally(updatedResume, null)
-
-                    if (internalUiState.value.resume.id != saved.id) {
-                        internalUiState.value = internalUiState.value.copy(
-                            resume = internalUiState.value.resume.copy(id = saved.id)
-                        )
-                    }
-                    resumeRepository.saveResumeLocally(updatedResume, null)
-                }
-        }
-    }
 
     fun loadProfiles() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -772,6 +817,12 @@ class ResumeViewModel @Inject constructor (
             }
 
             loadProfiles()
+        }
+    }
+
+    fun syncAllGuestProfilesToCloud() {
+        viewModelScope.launch(Dispatchers.IO) {
+            resumeRepository.syncAllGuestProfilesToCloud()
         }
     }
     fun autofillSampleData() {
