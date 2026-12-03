@@ -98,6 +98,7 @@ fun AchievementScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     elevation = CardDefaults.cardElevation(4.dp)
+
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -161,7 +162,7 @@ fun AchievementScreen(
                 Button(
                     onClick = onAdd,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
                 ) {
                     Text("+ Add Achievement", color = Color.White)
                 }
@@ -180,7 +181,7 @@ fun AchievementScreen(
                 ) {
                     Button(
                         onClick = onNext,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
                     ) {
                         Text("Next", color = Color.White)
                     }

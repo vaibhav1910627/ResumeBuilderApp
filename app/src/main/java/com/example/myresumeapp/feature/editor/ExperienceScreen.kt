@@ -215,7 +215,7 @@ fun ExperienceScreen(
                 Button(
                     onClick = onAdd,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
                 ) {
                     Text("+ Add Experience", color = Color.White)
                 }
@@ -229,7 +229,7 @@ fun ExperienceScreen(
                 ) {
                     Button(
                         onClick = onNext,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
                     ) {
                         Text("Next", color = Color.White)
                     }

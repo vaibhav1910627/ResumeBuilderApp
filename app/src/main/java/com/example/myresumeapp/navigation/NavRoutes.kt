@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Analytics
 
@@ -93,7 +93,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.ExitToApp
+import androidx.compose.material3.AlertDialog
 import com.google.firebase.auth.auth
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.IconButton
 
 object Routes {
     const val SIGNUP = "signup"
@@ -144,7 +148,31 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
     //to be erased in future mb
     var showAtsSheet by remember { mutableStateOf(false) }
     val atsResult = resumeViewModel.atsScoreResult
+    var profileToDelete by remember { mutableStateOf<Pair<String, String>?>(null) }
 
+    profileToDelete?.let { (id, title) ->
+        AlertDialog(
+            onDismissRequest =  {profileToDelete = null },
+            title = { Text("Delete Resume Profile") },
+            text = { Text("Are you sure you want to delete '$title'?")},
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        resumeViewModel.deleteProfile(id)
+                        profileToDelete = null
+                    }
+                ) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {profileToDelete = null}) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
     if (showAtsSheet) {
         com.example.myresumeapp.components.AtsScoreBottomSheet(
             atsResult = atsResult,
@@ -278,9 +306,24 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 )
 
                 resumeViewModel.profilesList.value.forEach { (id, title) ->
+                    val isSelected = resumeViewModel.uiState.resume.id == id
                     NavigationDrawerItem(
                         icon = { Icon(Icons.Default.Person, contentDescription = null) },
                         label = { Text(title, maxLines = 1) },
+                        badge = {
+                            IconButton(
+                                onClick = {
+                                    profileToDelete = id to title
+                                },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.DeleteOutline,
+                                    contentDescription = "Delete Profile",
+                                    tint = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        },
                         selected = resumeViewModel.uiState.resume.id == id,
                         onClick = {
                             scope.launch { drawerState.close() }

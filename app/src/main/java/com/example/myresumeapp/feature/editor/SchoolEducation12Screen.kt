@@ -225,7 +225,7 @@ fun SchoolEducation12Screen(
                 ) {
                     Button(
                         onClick = onNext,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
                     ) {
                         Text("Next", color = Color.White)
                     }

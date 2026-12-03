@@ -139,6 +139,7 @@ class ResumeRepository @Inject constructor(
 
     suspend fun deleteProfile(id: String) {
         resumeDao.deleteProfile(id)
+        delete(id)
     }
 
     suspend fun createOrUpdate(resume: ResumeData, localPhotoBitmap: Bitmap?): ResumeData {

@@ -469,6 +469,28 @@ class ResumeViewModel @Inject constructor (
     }
 
 
+    fun deleteProfile(id: String) {
+        viewModelScope.launch(Dispatchers.IO){
+            resumeRepository.deleteProfile(id)
+            val remainingProfiles = resumeRepository.getAllProfiles()
+            withContext(Dispatchers.Main) {
+                profilesList.value = remainingProfiles.map {
+                    it.first to (it.second.personal.name.ifBlank { "Untitled Resume" })
+                }
+
+                if (internalUiState.value.resume.id == id) {
+                    val nextProfile = remainingProfiles.firstOrNull()
+                    if (nextProfile != null) {
+                        internalUiState.value = internalUiState.value.copy(resume = nextProfile.second)
+                    } else {
+                        val newResume = resumeRepository.createNewProfile("My Resume")
+                        internalUiState.value = internalUiState.value.copy(resume = newResume)
+                    }
+                }
+                loadProfiles()
+            }
+        }
+    }
     fun deleteAll(onDone: () -> Unit) {
         val id = internalUiState.value.resume.id
         viewModelScope.launch {

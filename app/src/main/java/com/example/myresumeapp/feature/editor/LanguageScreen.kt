@@ -168,7 +168,7 @@ fun LanguageScreen(
                 Button(
                     onClick = onAdd,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
                 ) {
                     Text("+ Add Language", color = Color.White)
                 }
@@ -187,7 +187,7 @@ fun LanguageScreen(
                 ) {
                     Button(
                         onClick = onNext,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
                     ) {
                         Text("Next", color = Color.White)
                     }
