@@ -2,6 +2,8 @@ package com.example.myresumeapp.data.model
 
 import android.net.Uri
 import java.io.Serializable
+import com.google.gson.annotations.SerializedName
+import com.google.firebase.database.PropertyName
 
 
 data class Signup(
@@ -97,23 +99,62 @@ data class School12Education(
 
 
 data class ResumeData(
+    @get:PropertyName("00_id")
+    @SerializedName("00_id")
     val id: String = "",
-    val signup: Signup = Signup(),
-    val login: Login = Login(),
+
+    @get:PropertyName("01_personal")
+    @SerializedName("01_personal")
     val personal: PersonalDetails = PersonalDetails(),
+
+    @get:PropertyName("02_career")
+    @SerializedName("02_career")
     val career: CareerObjective = CareerObjective(),
+
+    @get:PropertyName("03_skills")
+    @SerializedName("03_skills")
+    val skills: List<Skills> = listOf(Skills()),
+
+    @get:PropertyName("04_skills2")
+    @SerializedName("04_skills2")
+    val skills2: List<Skills2> = listOf(Skills2()),
+
+    @get:PropertyName("05_skills3")
+    @SerializedName("03_skills3")
+    val skills3: List<Skills3> = listOf(Skills3()),
+
+    @get:PropertyName("06_higherEducation")
+    @SerializedName("06_higherEducation")
     val higherEducation: List<HigherEducation> = listOf(HigherEducation()),
+
+    @get:PropertyName("07_school10Education")
+    @SerializedName("07_school10Education")
     val school10Education: School10Education = School10Education(),
+
+    @get:PropertyName("08_school12Education")
+    @SerializedName("08_school12Education")
     val school12Education: School12Education = School12Education(),
-    val language: List<Language> = listOf(Language()),
-    val skills: List<Skills>  = listOf(Skills()),
-    val skills2: List<Skills2>  = listOf(Skills2()),
-    val skills3: List<Skills3>  = listOf(Skills3()),
+
+    @get:PropertyName("09_experience")
+    @SerializedName("09_experience")
     val experience: List<Experience> = listOf(Experience()),
+
+    @get:PropertyName("10_projects")
+    @SerializedName("10_projects")
     val projects: List<Project> = listOf(Project()),
+
+    @get:PropertyName("11_achievements")
+    @SerializedName("11_achievements")
+    val achievements: List<Achievements> = listOf(Achievements()),
+
+    @get:PropertyName("12_certificate")
+    @SerializedName("12_certificate")
     val certificate: List<Certificates> = listOf(Certificates()),
-    val achievements: List<Achievements> = listOf(Achievements())
-): Serializable
+
+    @get:PropertyName("13_language")
+    @SerializedName("13_language")
+    val language: List<Language> = listOf(Language())
+) : Serializable
 
 
 data class UiState(
