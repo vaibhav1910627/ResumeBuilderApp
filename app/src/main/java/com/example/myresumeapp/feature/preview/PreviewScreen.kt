@@ -100,6 +100,7 @@ fun PreviewScreen(
 
             ResumeCard(resume = uiState.resume, modifier = Modifier.fillMaxWidth())
 
+
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -138,6 +139,9 @@ fun PreviewScreen(
                 ) {
                     Text("Import JSON", color = Color.White)
                 }
+
+                Button(onClick = {onDownloadPDF(null) },
+                    colors = ButtonDefaults.buttonColors(Color(0xFF2E7D32))) { }
             }
 
 

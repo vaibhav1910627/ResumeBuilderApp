@@ -3,6 +3,7 @@ package com.example.myresumeapp.core.utils
 import android.R.attr.category
 import android.R.attr.text
 import android.R.attr.x
+import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -11,7 +12,11 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import com.example.myresumeapp.data.model.ResumeData
+import java.io.File
 
 private const val PAGE_WIDTH = 595
 private const val PAGE_HEIGHT = 842
@@ -292,4 +297,44 @@ private fun drawMultiLine(
         y += 14f
     }
     return y
+}
+
+
+fun savePdfToRezumeFolder(
+    context: Context,
+    resume: ResumeData,
+    photo: Bitmap?
+): Uri? {
+    val fileName = "Resume_${resume.personal.name.ifBlank { "My" }}.pdf"
+
+    return try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val contentValues = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Rezume")
+            }
+            val resolver = context.contentResolver
+            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
+            if (uri != null) {
+                generateResumePDFToURI(context, resume, photo, uri)
+            }
+            uri
+        } else {
+            val rezumeFolder = File(
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                "Rezume"
+            )
+            if (!rezumeFolder.exists()) {
+                rezumeFolder.mkdirs()
+            }
+            val pdfFile = File(rezumeFolder, fileName)
+            val uri = Uri.fromFile(pdfFile)
+            generateResumePDFToURI(context, resume, photo, uri)
+            uri
+        }
+    } catch (e: Exception) {
+        e.printStackTrace()
+        null
+    }
 }

@@ -633,7 +633,7 @@ fun ResumeNavHost(
                         }
                     },
                     onSaveDatabase = { resumeViewModel.saveFirebase() },
-                    onDownloadPDF = { uri -> resumeViewModel.downloadPDF(uri) },
+                    onDownloadPDF = { resumeViewModel.downloadPdfToRezumeFolder() },
                     onDownloadImage = { uri -> resumeViewModel.downloadImage(uri) },
                     onImportBackup = { uri -> resumeViewModel.importBackupJson(uri) },
                     onExportBackup = { uri -> resumeViewModel.exportBackupJson(uri) }

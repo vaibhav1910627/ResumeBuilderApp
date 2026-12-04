@@ -30,6 +30,7 @@ import com.example.myresumeapp.data.model.Skills
 import com.example.myresumeapp.data.model.UiState
 import com.example.myresumeapp.core.utils.generateResumeImageToURI
 import com.example.myresumeapp.core.utils.generateResumePDFToURI
+import com.example.myresumeapp.core.utils.savePdfToRezumeFolder
 import com.example.myresumeapp.core.utils.toSoftwareBitmap
 import com.example.myresumeapp.data.model.CareerObjective
 import com.example.myresumeapp.data.model.PersonalDetails
@@ -573,7 +574,34 @@ class ResumeViewModel @Inject constructor (
         }
     }
 
+    fun downloadPdfToRezumeFolder() {
+        viewModelScope.launch(Dispatchers.IO){
+            runCatching {
+                val bitmap = localBitmapOrNull()
+                val appContext = getApplication<Application>()
+                savePdfToRezumeFolder(appContext, internalUiState.value.resume, bitmap)
+            }.onSuccess { uri ->
+                withContext(Dispatchers.Main) {
+                    if (uri != null) {
+                        internalUiState.value = internalUiState.value.copy(
+                            message ="PDF saved to Downloads/Rezume folder!"
+                        )
+                    } else {
+                        internalUiState.value = internalUiState.value.copy(
+                            message = "PDF saving failed"
+                        )
+                    }
+                }
 
+            }.onFailure {
+                withContext(Dispatchers.Main) {
+                    internalUiState.value = internalUiState.value.copy(
+                        message = "PDF Saving Failed: ${it.message}"
+                    )
+                }
+            }
+        }
+    }
     /*
         *
         * //        val school12qualificationToUpdate = currentschool12Qualifications[index]
