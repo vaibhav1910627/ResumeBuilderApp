@@ -272,11 +272,11 @@ private fun ResumeSectionHeader(title: String) {
             text = title,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF2B3A55),
+            color = MaterialTheme.colorScheme.primary,
             letterSpacing = 1.sp
         )
         Spacer(modifier = Modifier.height(2.dp))
-        HorizontalDivider(color = Color(0xFF2B3A55), thickness = 1.dp)
+        HorizontalDivider(color = MaterialTheme.colorScheme.primary, thickness = 1.dp)
         Spacer(modifier = Modifier.height(6.dp))
     }
 }

@@ -162,9 +162,9 @@ fun AchievementScreen(
                 Button(
                     onClick = onAdd,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Text("+ Add Achievement", color = Color.White)
+                    Text("+ Add Achievement", color = MaterialTheme.colorScheme.onPrimary)
                 }
             }
 
@@ -181,9 +181,9 @@ fun AchievementScreen(
                 ) {
                     Button(
                         onClick = onNext,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
-                        Text("Next", color = Color.White)
+                        Text("Next", color = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
             }

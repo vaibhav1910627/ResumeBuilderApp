@@ -107,41 +107,68 @@ fun PreviewScreen(
                 Button(
                     onClick = onSaveDatabase,
                     enabled = !uiState.isSaving,
-                    colors = ButtonDefaults.buttonColors(Color.Gray)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
-                    Text(if (uiState.isSaving) "Saving..." else "Save", color = Color.White)
+                    Text(if (uiState.isSaving) "Saving..." else "Save")
                 }
-                Button(onClick = {
-                    createPDF.launch("Resume_${uiState.resume.personal.name.ifBlank { "My" }}.pdf")
-                }, colors = ButtonDefaults.buttonColors(Color.Gray)) {
-                    Text("Download PDF", color = Color.White)
+                Button(
+                    onClick = {
+                        createPDF.launch("Resume_${uiState.resume.personal.name.ifBlank { "My" }}.pdf")
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    Text("Download PDF")
                 }
-                Button(onClick = {
-                    createImage.launch("Resume_${uiState.resume.personal.name.ifBlank { "My" }}.pdf")
-                }, colors = ButtonDefaults.buttonColors(Color.Gray)) {
-                    Text("Download as Image", color = Color.White)
+                Button(
+                    onClick = {
+                        createImage.launch("Resume_${uiState.resume.personal.name.ifBlank { "My" }}.pdf")
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    Text("Download as Image")
                 }
             }
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Button(
                     onClick = { createJson.launch("Resume_Backup_${uiState.resume.personal.name.ifBlank { "Data" }}.json") },
-                    colors = ButtonDefaults.buttonColors(Color.Gray)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary
+                    )
                 ) {
-                    Text("Export JSON", color = Color.White)
+                    Text("Export JSON")
                 }
                 Button(
                     onClick = { openJson.launch(arrayOf("application/json", "*/*")) },
-                    colors = ButtonDefaults.buttonColors(Color.Gray)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary
+                    )
                 ) {
-                    Text("Import JSON", color = Color.White)
+                    Text("Import JSON")
                 }
 
-                Button(onClick = {onDownloadPDF(null) },
-                    colors = ButtonDefaults.buttonColors(Color(0xFF2E7D32))) { }
+                Button(
+                    onClick = { onDownloadPDF(null) },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.tertiary,
+                        contentColor = MaterialTheme.colorScheme.onTertiary
+                    )
+                ) {
+                    Text("Save to Rezume")
+                }
             }
 
 

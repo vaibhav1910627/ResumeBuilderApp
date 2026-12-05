@@ -150,7 +150,7 @@ fun LoginScreen(
     var isPasswordVisible by remember { mutableStateOf(false) }
 
     var primaryGradient = Brush.horizontalGradient(
-        colors = listOf(Color(0xFF2B3A55), Color(0xFF1A2536))
+        colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
     )
 
     val textColor = MaterialTheme.colorScheme.onBackground

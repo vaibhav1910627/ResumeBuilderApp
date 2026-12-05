@@ -317,10 +317,14 @@ fun PersonalScreen(
                     val isPhoneValid = uiState.resume.personal.phone.all { it.isDigit() } &&
                             uiState.resume.personal.phone.isNotBlank()
                     Button(
-                        onClick = onNext, colors = ButtonDefaults.buttonColors(Color(0xFF2B3A55)),
+                        onClick = onNext,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         enabled = uiState.resume.personal.name.isNotBlank() && uiState.resume.personal.email.isNotBlank()
                     ) {
-                        Text("Next", color = Color.White)
+                        Text("Next")
                     }
                 }
             }

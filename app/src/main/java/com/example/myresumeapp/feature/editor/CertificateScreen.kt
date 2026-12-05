@@ -241,16 +241,14 @@ fun CertificateScreen(
                 Button(
                     onClick = onAdd,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
-                    Text("+ Add Certificate", color = Color.White)
+                    Text("+ Add Certificate")
                 }
             }
-
-            // NEXT Button - At the bottom
-
-
-            // ADD Button - Outside the card loop
 
             // NEXT Button - At the bottom of the list
             item {
@@ -260,9 +258,12 @@ fun CertificateScreen(
                 ) {
                     Button(
                         onClick = onNext,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
                     ) {
-                        Text("Next", color = Color.White)
+                        Text("Next")
                     }
                 }
             }

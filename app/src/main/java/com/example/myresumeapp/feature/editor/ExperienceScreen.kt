@@ -1,5 +1,6 @@
 package com.example.myresumeapp.feature.editor
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,13 +10,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -24,6 +33,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,11 +57,15 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.myresumeapp.components.ResumeCard
 import com.example.myresumeapp.components.ResumeTopAppBar
+import com.example.myresumeapp.core.theme.MyResumeAppTheme
 //import androidx.wear.compose.foundation.weight
 import com.example.myresumeapp.data.model.UiState
 import java.text.SimpleDateFormat
@@ -71,22 +85,36 @@ fun ExperienceScreen(
     onFieldChange: (index: Int, company: String?, role: String?, startMonthYear: String?, endMonthYear: String?, responsibilites: String?) -> Unit
 ) {
 
-
     val textColor = MaterialTheme.colorScheme.onBackground
     val focusManager = LocalFocusManager.current
     val textFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = textColor,
-        unfocusedTextColor = textColor,
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-        focusedLabelColor = MaterialTheme.colorScheme.primary,
-        cursorColor = MaterialTheme.colorScheme.primary
+        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+
+        // BORDERS: Soft M3 Slate/Blue instead of harsh black
+        focusedBorderColor = MaterialTheme.colorScheme.primary,                           // Active Electric Blue
+        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,                   // Soft subtle border
+
+        // LABELS:
+        focusedLabelColor = MaterialTheme.colorScheme.primary,                            // Active Label
+        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,                 // Unfocused Label
+
+        // ICONS (Calendar / Action Icons):
+        focusedTrailingIconColor = MaterialTheme.colorScheme.primary,                     // Electric Blue Icon
+        unfocusedTrailingIconColor = MaterialTheme.colorScheme.primary,                   // Electric Blue Icon
+        focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
+        unfocusedLeadingIconColor = MaterialTheme.colorScheme.primary,
+
+        cursorColor = MaterialTheme.colorScheme.primary,
+        focusedContainerColor = MaterialTheme.colorScheme.surface,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surface
     )
     var showLivePreview by remember {mutableStateOf(false)}
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             ResumeTopAppBar(
-                title = "Experience",
+                title = "",
                 onBack = onPrev,
                 onPreviewClick = {showLivePreview = true}
             )
@@ -102,29 +130,40 @@ fun ExperienceScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             item {
-                Text("Experience", style = MaterialTheme.typography.headlineMedium)
+                Text("Experience", style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground)
             }
 
             // Loop through the list of qualifications
             itemsIndexed(uiState.resume.experience) { index, exp ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     elevation = CardDefaults.cardElevation(4.dp)
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        modifier = Modifier.padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 "Experience #${index + 1}",
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
                             )
                             Spacer(Modifier.weight(1f))
                             // Only show remove if there is more than one
                             if (uiState.resume.experience.size > 1) {
                                 TextButton(onClick = { onRemove(index) }) {
-                                    Text("Remove", color = Color.Red)
+                                    Text("Remove", color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.labelLarge
+                                    )
                                 }
                             }
                         }
@@ -142,7 +181,8 @@ fun ExperienceScreen(
                                 onNext = { focusManager.moveFocus(FocusDirection.Next) }
                             ),
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            colors = textFieldColors
                         )
 
                         OutlinedTextField(
@@ -158,7 +198,8 @@ fun ExperienceScreen(
                                 onNext = { focusManager.moveFocus(FocusDirection.Next) }
                             ),
                             modifier = Modifier.fillMaxWidth(),
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            colors = textFieldColors
                         )
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -203,7 +244,8 @@ fun ExperienceScreen(
                                     onNext = { focusManager.moveFocus(FocusDirection.Next) }
                                 ),
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+                                shape = RoundedCornerShape(12.dp),
+                                colors = textFieldColors
                             )
 
                     }
@@ -212,12 +254,21 @@ fun ExperienceScreen(
 
             // ADD Button - Outside the card loop
             item {
-                Button(
+                FilledTonalButton(
                     onClick = onAdd,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
+                    modifier = Modifier.fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
-                    Text("+ Add Experience", color = Color.White)
+                    Icon(Icons.Default.Add, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Add Experience",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -229,9 +280,19 @@ fun ExperienceScreen(
                 ) {
                     Button(
                         onClick = onNext,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
+                        modifier = Modifier.height(52.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.secondary,
+                            contentColor = MaterialTheme.colorScheme.onSecondary
+                        )
                     ) {
-                        Text("Next", color = Color.White)
+                        Text("Next",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Icon(Icons.Default.ArrowForward, contentDescription = null)
                     }
                 }
             }
@@ -318,67 +379,38 @@ fun DateFieldWithPicker(
         shape = RoundedCornerShape(16.dp),
         readOnly = true, // Force user to use the calendar for consistency
         trailingIcon = {
-            IconButton(onClick = { showDatePicker = true }) {
-                Icon(
-                    imageVector = Icons.Default.DateRange,
-                    contentDescription = "Select Date"
-                )
+            Surface(
+                onClick = { showDatePicker = true },
+                shape = CircleShape,
+//                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = Color(0xFF64748B),
+                modifier = Modifier
+                    .padding(end = 6.dp)
+                    .size(36.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Outlined.DateRange,
+                        contentDescription = "Select Date",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
     )
 }
-//                value = qual.skills,
-//                onValueChange = {
-//                    onFieldChange(index, null, null, null, null, it)
-//                },
-//                label = {
-//                    Text("Skills")
-//                },
-//                modifier = Modifier.fillMaxWidth(),
-//                minLines = 3,
-//                shape = RoundedCornerShape(16.dp)
-//
-//            )
-//            Spacer(Modifier.height(12.dp))
-//            Row(
-//                modifier = Modifier.fillMaxWidth(),
-//                horizontalArrangement = Arrangement.End
-//            ) {
-//                Button(
-//                    onClick = onNext,
-//                    colors = ButtonDefaults.buttonColors(containerColor = Color.)  // Fixed button colors usage
-//                ) {
-//                    Text("Next", color = Color.White)  // Added white color to text for visibility
-//                }
-//
-//            }
-//        }
-//
-//                    // ADD Button - Outside the card loop
-//                    item {
-//                        Button(
-//                            onClick = onAdd,
-//                            modifier = Modifier.fillMaxWidth(),
-//                            colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
-//                        ) {
-//                            Text("+ Add Education", color = Color.White)
-//                        }
-//                    }
-//
-//                    // NEXT Button - At the bottom of the list
-//                    item {
-//                        Row(
-//                            modifier = Modifier.fillMaxWidth(),
-//                            horizontalArrangement = Arrangement.End
-//                        ) {
-//                            Button(
-//                                onClick = onNext,
-//                                colors = ButtonDefaults.buttonColors(containerColor = Color.Blue)
-//                            ) {
-//                                Text("Next", color = Color.White)
-//                            }
-//                        }
-//                    }
-//                }
-//
-//}
+
+@Preview
+@Composable
+fun experiencePReview() {
+    MyResumeAppTheme {
+        ExperienceScreen(
+            uiState = UiState(),
+            onPrev = {},
+            onNext = {},
+            onAdd = {},
+            onRemove = {},
+            onFieldChange = { _, _, _, _, _, _ -> }
+        )
+    }
+}

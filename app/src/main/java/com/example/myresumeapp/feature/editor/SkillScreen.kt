@@ -496,9 +496,12 @@ fun SkillScreen(
                         modifier = Modifier
 //                            .width(56.dp)
                             .height(64.dp),
-                        colors = ButtonDefaults.buttonColors(contentColor = Color(0xFF2B3A55))
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
                     ) {
-                        Text("Next", color = Color.White)
+                        Text("Next")
                     }
 
                 }

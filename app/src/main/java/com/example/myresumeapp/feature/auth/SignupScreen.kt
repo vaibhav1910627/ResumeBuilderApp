@@ -40,7 +40,7 @@ fun SignupScreen(
     var isConfirmPasswordVisible by remember { mutableStateOf(false) }
 
     val primaryGradient = Brush.horizontalGradient(
-        colors = listOf(Color(0xFF2B3A55), Color(0xFF1A2536))
+        colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
     )
 
     SquareGridBackground {

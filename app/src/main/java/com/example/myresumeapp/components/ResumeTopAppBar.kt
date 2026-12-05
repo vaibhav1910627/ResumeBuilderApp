@@ -60,8 +60,6 @@ val LocalCurrentStepIndex = compositionLocalOf<Int?> { null }
 
 val LocalIsSynced = compositionLocalOf<Boolean> { true }
 
-val FlourescentGreen = Color(0xFF2B3A55)
-
 @Composable
 fun StepProgressLine(
     progress: Float,
@@ -156,7 +154,7 @@ fun SpringStepVolumeBar(
                 .width(fillWidth)
                 .height(60.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(FlourescentGreen)
+                .background(MaterialTheme.colorScheme.primary)
         )
         //step dots
         Row(

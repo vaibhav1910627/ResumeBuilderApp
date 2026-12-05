@@ -225,9 +225,12 @@ fun SchoolEducation12Screen(
                 ) {
                     Button(
                         onClick = onNext,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B3A55))
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
                     ) {
-                        Text("Next", color = Color.White)
+                        Text("Next")
                     }
                 }
             }
