@@ -2,6 +2,7 @@ package com.example.myresumeapp.feature.preview
 
 import android.app.Activity
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -11,12 +12,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -27,9 +34,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.example.myresumeapp.components.ResumeCard
 import com.example.myresumeapp.components.ResumeTopAppBar
+import com.example.myresumeapp.core.utils.JsonBackupUtils.toFormattedPlainText
 import com.example.myresumeapp.data.model.UiState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,6 +67,7 @@ fun PreviewScreen(
         cursorColor = MaterialTheme.colorScheme.primary
     )
 
+    val clipboardManager = LocalClipboardManager.current
     val createJson =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
             if (uri != null) onExportBackup(uri)
@@ -169,6 +181,25 @@ fun PreviewScreen(
                 ) {
                     Text("Save to Rezume")
                 }
+            }
+
+            Button(onClick = {
+                val text = uiState.resume.toFormattedPlainText()
+                clipboardManager.setText(AnnotatedString(text))
+                Toast.makeText(context, "Resume copied to clipboard!", Toast.LENGTH_SHORT).show()
+            },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ContentCopy,
+                    contentDescription = "Copy Plain Text",
+                    modifier = Modifier.size(10.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text("Copy Plain Text")
             }
 
 

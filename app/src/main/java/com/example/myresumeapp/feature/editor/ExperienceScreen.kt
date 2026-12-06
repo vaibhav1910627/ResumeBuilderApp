@@ -400,7 +400,7 @@ fun DateFieldWithPicker(
     )
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 fun experiencePReview() {
     MyResumeAppTheme {
