@@ -97,10 +97,16 @@ import androidx.compose.material3.AlertDialog
 import com.google.firebase.auth.auth
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.IconButton
+import com.example.myresumeapp.components.LocalUse3DCarousel
+import com.example.myresumeapp.feature.settings.SettingsScreen
 
 object Routes {
+
+    const val SETTINGS = "settings"
     const val SIGNUP = "signup"
+
 
     const val LOGIN = "login"
     const val PERSONAL = "personal"
@@ -137,6 +143,7 @@ val editorRoutes = listOf(
     Routes.CERTIFICATES,
     Routes.LANGUAGE,
     Routes.PREVIEW
+
 )
 
 @Composable
@@ -149,6 +156,10 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
     var showAtsSheet by remember { mutableStateOf(false) }
     val atsResult = resumeViewModel.atsScoreResult
     var profileToDelete by remember { mutableStateOf<Pair<String, String>?>(null) }
+
+    var use3DCarousel by remember { mutableStateOf(true) }
+    var saveToRezumeFolder by remember { mutableStateOf(true) }
+    var enableHaptics by remember {mutableStateOf(true) }
 
     profileToDelete?.let { (id, title) ->
         AlertDialog(
@@ -267,7 +278,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     Triple("Achievements", Routes.ACHIEVEMENTS, Default.CheckCircle),
                     Triple("Certificates", Routes.CERTIFICATES, Default.Check),
                     Triple("Languages", Routes.LANGUAGE, Default.Info),
-                    Triple("Preview & Export", Routes.PREVIEW, Default.Share)
+                    Triple("Preview & Export", Routes.PREVIEW, Default.Share),
+                    Triple("Settings", Routes.SETTINGS, Icons.Outlined.Settings)
                 )
 
                 navItems.forEach { (title, route, icon) ->
@@ -405,6 +417,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             LocalOnAtsClick provides { showAtsSheet = true },
             LocalIsSynced provides isSynced,
             LocalStepProgress provides currentProgress,
+            LocalUse3DCarousel provides use3DCarousel,
             LocalCurrentStepIndex provides currentStepIndex,
             LocalOnStepSelected provides { targetIndex ->
                 val targetRoute = editorRoutes.getOrNull(targetIndex)
@@ -438,6 +451,10 @@ fun ResumeNavHost(
 ) {
     var showAtsSheet by remember { mutableStateOf(false) }
     val atsResult = resumeViewModel.atsScoreResult
+
+    var use3DCarousel by remember { mutableStateOf(true) }
+    var saveToRezumeFolder by remember { mutableStateOf(true) }
+    var enableHaptics by remember { mutableStateOf(true) }
 
     if (showAtsSheet) {
         AtsScoreBottomSheet(
@@ -639,6 +656,17 @@ fun ResumeNavHost(
                     onExportBackup = { uri -> resumeViewModel.exportBackupJson(uri) }
 //                        navController.navigate(Routes.PERSONAL)
 //
+                )
+            }
+
+            composable(Routes.SETTINGS) {
+                SettingsScreen(
+                    use3DCarousel = use3DCarousel,
+                    on3DCarouselChange = { use3DCarousel = it },
+                    saveToRezumeFolder = saveToRezumeFolder,
+                    onSaveToRezumeFolderChange = {saveToRezumeFolder = it },
+                    enableHaptics = enableHaptics,
+                    onEnableHapticsChange = { enableHaptics = it }
                 )
             }
         }

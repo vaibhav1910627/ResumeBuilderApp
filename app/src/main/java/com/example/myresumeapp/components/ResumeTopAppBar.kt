@@ -60,6 +60,8 @@ val LocalCurrentStepIndex = compositionLocalOf<Int?> { null }
 
 val LocalIsSynced = compositionLocalOf<Boolean> { true }
 
+val LocalUse3DCarousel = compositionLocalOf<Boolean> { true }
+
 @Composable
 fun StepProgressLine(
     progress: Float,
@@ -122,14 +124,14 @@ fun SpringStepVolumeBar(
     var isDragging by remember { mutableStateOf((false)) }
 
     LaunchedEffect(currentStep) {
-        if(!isDragging)
-        animatableFraction.animateTo(
-            targetValue = targetFraction,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioLowBouncy,
-                stiffness = Spring.StiffnessMedium
+        if (!isDragging)
+            animatableFraction.animateTo(
+                targetValue = targetFraction,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMedium
+                )
             )
-        )
     }
     BoxWithConstraints(
         modifier = modifier
@@ -170,7 +172,11 @@ fun SpringStepVolumeBar(
                     modifier = Modifier
                         .size(7.dp)
                         .clip(CircleShape)
-                        .background(if (isReached) Color.Black.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.8f))
+                        .background(
+                            if (isReached) Color.Black.copy(alpha = 0.6f) else Color.White.copy(
+                                alpha = 0.8f
+                            )
+                        )
                 )
             }
         }
@@ -178,14 +184,15 @@ fun SpringStepVolumeBar(
 //        val thumbX = (this@BoxWithConstraints.maxWidth * animatableFraction.value) - 6.dp
         val thumbWidth = 40.dp
         val dotSize = 7.dp
-        val thumbX = (this@BoxWithConstraints.maxWidth * animatableFraction.value) - (thumbWidth/2) + (dotSize/2)
+        val thumbX =
+            (this@BoxWithConstraints.maxWidth * animatableFraction.value) - (thumbWidth / 2) + (dotSize / 2)
 
         Box(
             modifier = Modifier
                 .offset(x = thumbX.coerceAtLeast(0.dp))
                 .graphicsLayer {
-                    scaleX = if(isDragging) 1.06f else 1f
-                    scaleY = if(isDragging) 1.06f else 1f
+                    scaleX = if (isDragging) 1.06f else 1f
+                    scaleY = if (isDragging) 1.06f else 1f
 
                 }
                 .width(thumbWidth)
@@ -196,12 +203,13 @@ fun SpringStepVolumeBar(
                 .shadow(if (isDragging) 6.dp else 2.dp)
                 .pointerInput(totalSteps, currentStep) {
                     detectHorizontalDragGestures(
-                        onDragStart = {isDragging = true},
+                        onDragStart = { isDragging = true },
                         onDragEnd = {
                             isDragging = false
                             val currentPx = animatableFraction.value * totalWidthPx
 
-                            val nearestStep = (currentPx/stepWidthPx).roundToInt().coerceIn(0, totalSteps - 1)
+                            val nearestStep =
+                                (currentPx / stepWidthPx).roundToInt().coerceIn(0, totalSteps - 1)
 
                             scope.launch {
                                 val snapFraction = nearestStep.toFloat() / (totalSteps - 1)
@@ -217,11 +225,12 @@ fun SpringStepVolumeBar(
                                 }
                             }
                         },
-                        onDragCancel = {isDragging = false},
+                        onDragCancel = { isDragging = false },
                         onHorizontalDrag = { _, dragAmount ->
                             scope.launch {
-                                val deltaFraction = dragAmount/totalWidthPx
-                                val newFraction = (animatableFraction.value + deltaFraction).coerceIn(0f, 1f)
+                                val deltaFraction = dragAmount / totalWidthPx
+                                val newFraction =
+                                    (animatableFraction.value + deltaFraction).coerceIn(0f, 1f)
                                 animatableFraction.snapTo(newFraction)
                             }
                         }
@@ -250,6 +259,9 @@ fun ResumeTopAppBar(
     val currentProgress = LocalStepProgress.current
     val currentStepIndex = LocalCurrentStepIndex.current
     val onStepsSelected = LocalOnStepSelected.current
+    val use3DCarousel = LocalUse3DCarousel.current
+
+//    val LocalUse3DCarousel = compositionLocalOf<Boolean> { true }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -288,14 +300,18 @@ fun ResumeTopAppBar(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Box(modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(syncColor))
-                        Text(syncText,
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(syncColor)
+                        )
+                        Text(
+                            syncText,
                             style = MaterialTheme.typography.labelSmall,
                             color = syncColor,
-                            fontWeight = FontWeight.Bold)
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
 
@@ -327,14 +343,24 @@ fun ResumeTopAppBar(
             }
         )
         if (currentStepIndex != null && onStepsSelected != null) {
-            SpringStepVolumeBar(
-                currentStep = currentStepIndex,
-                totalSteps = 12,
-                onStepsSelected = onStepsSelected
-            )
+//
+            if (use3DCarousel) {
+                CylindricalNavCarousel(
+                    currentIndex = currentStepIndex,
+                    onSectionSelected = onStepsSelected
+                )
+            } else {
+                    SpringStepVolumeBar(
+                        currentStep = currentStepIndex,
+                        totalSteps = 12,
+                        onStepsSelected = onStepsSelected
+                    )
+                }
+            }
+        }
+
+        }
+
 //            Spacer(modifier = Modifier.height(2.dp))
 //            StepProgressLine(progress = currentProgress)
 
-        }
-    }
-}
