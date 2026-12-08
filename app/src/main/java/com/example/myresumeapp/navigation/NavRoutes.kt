@@ -587,6 +587,7 @@ fun ResumeNavHost(
                     onNext = { navController.navigate(Routes.PROJECT) },
                     onAdd = resumeViewModel::addExperience,
                     onRemove = resumeViewModel::removeExperience,
+                    onClearSection = {resumeViewModel.clearCurrentSectin(Routes.EXPERIENCE) },
                     onFieldChange = resumeViewModel::updateExperience
                 )
 

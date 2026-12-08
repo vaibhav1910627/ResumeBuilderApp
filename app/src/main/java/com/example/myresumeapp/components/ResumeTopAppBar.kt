@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -248,6 +249,7 @@ fun ResumeTopAppBar(
     title: String,
     onBack: (() -> Unit)? = null,
     onPreviewClick: (() -> Unit)? = null,
+    onClearClick: (() -> Unit)? = null,
     atsScore: Int? = null,
     onAtsClick: (() -> Unit)? = null
 ) {
@@ -329,6 +331,16 @@ fun ResumeTopAppBar(
                             )
                         }
                     )
+                }
+
+                if (onClearClick != null) {
+                    IconButton(onClick = onClearClick) {
+                        Icon(
+                            imageVector = Icons.Outlined.RestartAlt,
+                            contentDescription = "Clear Section Data",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
 
                 if (onPreviewClick != null) {

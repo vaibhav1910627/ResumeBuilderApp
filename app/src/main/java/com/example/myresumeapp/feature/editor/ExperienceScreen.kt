@@ -68,6 +68,7 @@ import com.example.myresumeapp.components.ResumeTopAppBar
 import com.example.myresumeapp.core.theme.MyResumeAppTheme
 //import androidx.wear.compose.foundation.weight
 import com.example.myresumeapp.data.model.UiState
+import com.example.myresumeapp.navigation.Routes
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -81,6 +82,7 @@ fun ExperienceScreen(
     onNext: () -> Unit,
     onAdd: () -> Unit,
     onRemove: (Int) -> Unit,
+    onClearSection: (() -> Unit)? = null,
     // Add 'index: Int' to the signature
     onFieldChange: (index: Int, company: String?, role: String?, startMonthYear: String?, endMonthYear: String?, responsibilites: String?) -> Unit
 ) {
@@ -116,7 +118,8 @@ fun ExperienceScreen(
             ResumeTopAppBar(
                 title = "",
                 onBack = onPrev,
-                onPreviewClick = {showLivePreview = true}
+                onPreviewClick = {showLivePreview = true},
+                onClearClick = onClearSection
             )
         }
     ) { paddingValues ->

@@ -35,6 +35,7 @@ import com.example.myresumeapp.core.utils.toSoftwareBitmap
 import com.example.myresumeapp.data.model.CareerObjective
 import com.example.myresumeapp.data.model.PersonalDetails
 import com.example.myresumeapp.data.model.ResumeData
+import com.example.myresumeapp.navigation.Routes
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.gson.Gson
@@ -601,6 +602,28 @@ class ResumeViewModel @Inject constructor (
                 }
             }
         }
+    }
+
+    fun clearCurrentSection(route: String) {
+        val currentResume = internalUiState.value.resume
+        val updatedResume = when (route)  {
+            Routes.PERSONAL -> currentResume.copy(personal = PersonalDetails())
+            Routes.CAREER -> currentResume.copy(career = CareerObjective())
+            Routes.SKILLS -> currentResume.copy(skills = listOf(Skills()))
+            Routes.HIGHEREDUCATION -> currentResume.copy(higherEducation = listOf(HigherEducation()))
+            Routes.SCHOOL10EDUCATION -> currentResume.copy(school10Education = School10Education())
+            Routes.SCHOOL12EDUCATION -> currentResume.copy(school12Education = School12Education())
+            Routes.EXPERIENCE -> currentResume.copy(experience = listOf(Experience()))
+            Routes.PROJECT -> currentResume.copy(projects = listOf(Project()))
+            Routes.CERTIFICATES -> currentResume.copy(certificate = listOf(Certificates()))
+            Routes.ACHIEVEMENTS -> currentResume.copy(achievements = listOf(Achievements()))
+            Routes.LANGUAGE -> currentResume.copy(language = listOf(Language()))
+            else -> currentResume
+        }
+        internalUiState.value = internalUiState.value.copy(
+            resume = updatedResume,
+            message = "Section Cleared"
+        )
     }
     /*
         *
