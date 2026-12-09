@@ -35,6 +35,8 @@ import com.example.myresumeapp.core.utils.toSoftwareBitmap
 import com.example.myresumeapp.data.model.CareerObjective
 import com.example.myresumeapp.data.model.PersonalDetails
 import com.example.myresumeapp.data.model.ResumeData
+import com.example.myresumeapp.data.model.School10Education
+import com.example.myresumeapp.data.model.School12Education
 import com.example.myresumeapp.navigation.Routes
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
