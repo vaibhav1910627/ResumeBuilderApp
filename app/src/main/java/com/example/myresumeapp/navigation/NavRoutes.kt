@@ -1,5 +1,6 @@
 package com.example.myresumeapp.navigation
 
+import android.R
 import android.R.attr.id
 import android.R.attr.onClick
 import android.widget.Toast
@@ -406,10 +407,11 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
         }
     }
 
-    val currentStepIndex = editorRoutes.indexOf(currentRoute).coerceAtLeast(0)
-    val currentProgress = (currentStepIndex + 1).toFloat() / editorRoutes.size
+    val rawStepIndex = editorRoutes.indexOf(currentRoute)
+    val currentStepIndex = if (rawStepIndex != -1) rawStepIndex else null
+    val currentProgress = if (currentStepIndex != null) (currentStepIndex + 1).toFloat() / editorRoutes.size else 0f
     val isSynced by resumeViewModel.isSynced.collectAsState(initial = true)
-    if (showDrawer) {
+//    if (showDrawer) {
         CompositionLocalProvider(
             LocalDrawerState provides drawerState,
             LocalCoroutineScope provides scope,
@@ -429,32 +431,57 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 }
             }
         ) {
-            ModalNavigationDrawer(
-                drawerState = drawerState,
-                drawerContent = drawerContent
-            ) {
-                ResumeNavHost(navController, resumeViewModel)
+            if (showDrawer) {
+                ModalNavigationDrawer(
+                    drawerState = drawerState,
+                    drawerContent = drawerContent
+                ) {
+                    ResumeNavHost(
+                        navController = navController,
+                        resumeViewModel = resumeViewModel,
+                        use3DCarousel = use3DCarousel,
+                        on3DCarouselChange = {use3DCarousel = it},
+                        saveToRezumeFolder = saveToRezumeFolder,
+                        onSaveToRezumeFolderChange = { saveToRezumeFolder = it },
+                        enableHaptics = enableHaptics,
+                        onEnableHapticsChange = { enableHaptics = it }
+                    )
+                }
+
+            } else {
+                ResumeNavHost(
+                    navController = navController,
+                    resumeViewModel = resumeViewModel,
+                    use3DCarousel = use3DCarousel,
+                    on3DCarouselChange = {use3DCarousel = it},
+                    saveToRezumeFolder = saveToRezumeFolder,
+                    onSaveToRezumeFolderChange = { saveToRezumeFolder = it },
+                    enableHaptics = enableHaptics,
+                    onEnableHapticsChange = { enableHaptics = it }
+                )
+
             }
         }
-    } else {
-        ResumeNavHost(navController, resumeViewModel)
-
     }
-
-
-}
 
 @Composable
 fun ResumeNavHost(
     navController: NavHostController,
-    resumeViewModel: ResumeViewModel
+    resumeViewModel: ResumeViewModel,
+    use3DCarousel: Boolean,
+    on3DCarouselChange: (Boolean) -> Unit,
+    saveToRezumeFolder: Boolean,
+    onSaveToRezumeFolderChange: (Boolean) -> Unit,
+    enableHaptics: Boolean,
+    onEnableHapticsChange: (Boolean) -> Unit
 ) {
     var showAtsSheet by remember { mutableStateOf(false) }
     val atsResult = resumeViewModel.atsScoreResult
 
-    var use3DCarousel by remember { mutableStateOf(true) }
-    var saveToRezumeFolder by remember { mutableStateOf(true) }
-    var enableHaptics by remember { mutableStateOf(true) }
+//    if (showAtsSheet) {
+//        var use3DCarousel by remember { mutableStateOf(true) }
+//        var saveToRezumeFolder by remember { mutableStateOf(true) }
+//        var enableHaptics by remember { mutableStateOf(true) }
 
     if (showAtsSheet) {
         AtsScoreBottomSheet(
@@ -488,7 +515,8 @@ fun ResumeNavHost(
                 SignupScreen(
                     onSignUp = { email, password, onSuccess, onError ->
 
-                        resumeViewModel.signUp( email, password,
+                        resumeViewModel.signUp(
+                            email, password,
                             onSuccess = {
                                 resumeViewModel.isGuestMode = false
 
@@ -587,7 +615,7 @@ fun ResumeNavHost(
                     onNext = { navController.navigate(Routes.PROJECT) },
                     onAdd = resumeViewModel::addExperience,
                     onRemove = resumeViewModel::removeExperience,
-                    onClearSection = {resumeViewModel.clearCurrentSection(Routes.EXPERIENCE) },
+                    onClearSection = { resumeViewModel.clearCurrentSection(Routes.EXPERIENCE) },
                     onFieldChange = resumeViewModel::updateExperience
                 )
 
@@ -663,13 +691,14 @@ fun ResumeNavHost(
             composable(Routes.SETTINGS) {
                 SettingsScreen(
                     use3DCarousel = use3DCarousel,
-                    on3DCarouselChange = { use3DCarousel = it },
+                    on3DCarouselChange = on3DCarouselChange,
                     saveToRezumeFolder = saveToRezumeFolder,
-                    onSaveToRezumeFolderChange = {saveToRezumeFolder = it },
+                    onSaveToRezumeFolderChange = onSaveToRezumeFolderChange,
                     enableHaptics = enableHaptics,
-                    onEnableHapticsChange = { enableHaptics = it }
+                    onEnableHapticsChange = onEnableHapticsChange
                 )
             }
         }
     }
+
 }
