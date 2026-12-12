@@ -229,7 +229,7 @@ fun SignupScreen(
                                 .height(46.dp),
                             shape = RoundedCornerShape(16.dp)
                         ) {
-                            Text("⚡ Continue as Guest", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Continue as Guest", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }

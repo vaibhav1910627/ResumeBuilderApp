@@ -28,7 +28,7 @@ import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
+//import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -80,12 +80,12 @@ class ResumeViewModelTest  {
 
         coEvery { manageProfileUseCase.getProfileList() } returns emptyList()
         coEvery { resumeRepository.getAllProfiles() } returns emptyList()
+        coEvery { resumeRepository.createOrUpdate(any(), any()) } answers { firstArg() }
 
         val testDispatcherProvider = object : DispatcherProvider {
-            override val main: CoroutineDispatcher get() = Dispatchers.Main
-            override val io: CoroutineDispatcher get() = Dispatchers.Main
-            override val default: CoroutineDispatcher
-                get() = Dispatchers.Main
+            override val main: CoroutineDispatcher get() = testDispatcher
+            override val io: CoroutineDispatcher get() = testDispatcher
+            override val default: CoroutineDispatcher get() = testDispatcher
         }
         viewModel = ResumeViewModel(
             application,
@@ -182,7 +182,7 @@ class ResumeViewModelTest  {
         assertTrue(resume.experience.isNotEmpty())
     }
     @Test
-//    fun `createNewProfile creates a profile and updates state`() = runTest {
+    fun `createNewProfile creates a profile and updates state`() = runTest {
         val newResume = ResumeData(id = "profile_1", personal = PersonalDetails(name = "New Profile"))
         coEvery { manageProfileUseCase.createProfile("New Profile") } returns newResume
         coEvery { manageProfileUseCase.getProfileList() } returns emptyList()

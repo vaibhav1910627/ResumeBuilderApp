@@ -66,16 +66,6 @@ fun AtsScoreBottomSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
-            ModalBottomSheet(
-                onDismiss,
-                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                containerColor = MaterialTheme.colorScheme.surface
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 12.dp)
-                ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -308,8 +298,6 @@ fun AtsScoreBottomSheet(
                 }
             }
         }
-    }
-}
 
 @Composable
 fun AtsSuggestionCard(

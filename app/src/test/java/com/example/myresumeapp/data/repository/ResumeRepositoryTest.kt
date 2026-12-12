@@ -1,5 +1,6 @@
 package com.example.myresumeapp.data.repository
 
+import android.os.Looper
 import androidx.work.WorkManager
 import com.example.myresumeapp.data.local.ResumeDao
 import com.example.myresumeapp.data.local.ResumeEntity
@@ -10,13 +11,16 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkStatic
 import io.mockk.runs
+import io.mockk.unmockkStatic
 import io.mockk.verify
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNotNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -31,11 +35,16 @@ class ResumeRepositoryTest {
     private lateinit var workManager: WorkManager
     private lateinit var repository: ResumeRepository
 
-    private val testDispatcher = StandardTestDispatcher()
+    private lateinit var testDispatcher: TestDispatcher
 
     @Before
     fun setUp() {
+        mockkStatic(Looper::class)
+        every {Looper.getMainLooper() } returns mockk(relaxed = true)
+
+        testDispatcher = UnconfinedTestDispatcher()
         Dispatchers.setMain(testDispatcher)
+
         resumeDao = mockk(relaxed = true)
         workManager = mockk(relaxed = true)
         repository = ResumeRepository(resumeDao, workManager)
@@ -45,6 +54,7 @@ class ResumeRepositoryTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+        unmockkStatic(Looper::class)
     }
 
     @Test

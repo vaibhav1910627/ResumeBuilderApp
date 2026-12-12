@@ -83,7 +83,7 @@ fun SmartDomainSkillPicker(
     var expanded by remember { mutableStateOf(false) }
     val domainPresets = mapOf(
 
-        "Android 📱" to listOf(
+        "Android " to listOf(
             "Kotlin",
             "Jetpack Compose",
             "Android SDK",
@@ -95,7 +95,7 @@ fun SmartDomainSkillPicker(
             "Clean Architecture",
             "Material 3"
         ),
-        "Web 🌐" to listOf(
+        "Web " to listOf(
             "HTML5",
             "CSS3",
             "JavaScript",
@@ -107,7 +107,7 @@ fun SmartDomainSkillPicker(
             "Vue.js",
             "REST APIs"
         ),
-        "Backend ⚙️" to listOf(
+        "Backend " to listOf(
             "Java",
             "Python",
             "Spring Boot",
@@ -119,7 +119,7 @@ fun SmartDomainSkillPicker(
             "Firebase",
             "GraphQL"
         ),
-        "AI & Data 🧠" to listOf(
+        "AI & Data " to listOf(
             "Python",
             "R",
             "SQL",
@@ -130,7 +130,7 @@ fun SmartDomainSkillPicker(
             "Scikit-Learn",
             "Machine Learning"
         ),
-        "UI/UX 🎨" to listOf(
+        "UI/UX " to listOf(
             "Figma",
             "Adobe XD",
             "Wireframing",
@@ -139,7 +139,7 @@ fun SmartDomainSkillPicker(
             "Material Design",
             "Design Systems"
         ),
-        "Tools & DevOps 🛠️" to listOf(
+        "Tools & DevOps " to listOf(
             "Git",
             "GitHub Actions",
             "CI/CD",
@@ -150,7 +150,7 @@ fun SmartDomainSkillPicker(
             "Postman",
             "Nginx"
         ),
-        "Soft Skills 💼" to listOf(
+        "Soft Skills " to listOf(
             "Problem Solving",
             "Agile/Scrum",
             "Communication",
@@ -183,7 +183,7 @@ fun SmartDomainSkillPicker(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End // 👈 Aligns box to the right above '+'
+                horizontalArrangement = Arrangement.End
             ) {
                 Surface(
                     color = Color(0xFF2E7D32).copy(alpha = 0.15f),
@@ -235,7 +235,7 @@ fun SmartDomainSkillPicker(
                     singleLine = true,
                     maxLines = 1,
                     label = { Text("Search Skill") },
-                    placeholder = {Text("e.g., Solidity ⛓️, Ktor, Figma") },
+                    placeholder = {Text("e.g. Ktor, Figma") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .menuAnchor(),

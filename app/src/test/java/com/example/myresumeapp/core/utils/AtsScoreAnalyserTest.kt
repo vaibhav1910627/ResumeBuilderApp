@@ -69,4 +69,17 @@ class AtsScoreAnalyserTest {
         assertTrue("Expected score >= 85, but got ${result.overallScore}", result.overallScore >= 85)
         assertEquals("Excellent", result.grade)
     }
+
+    @Test
+    fun `analyze returns moderate score for partially filled resume`() {
+        val partialResume = ResumeData(
+            personal = PersonalDetails(
+                name = "Jane Doe",
+                email = "jane@example.com"
+            ),
+            skills = listOf(Skills("Kotlin"))
+        )
+        val result = AtsScoreAnalyser.analyze(partialResume)
+        assertTrue(result.overallScore > 0 && result.overallScore < 80)
+    }
 }

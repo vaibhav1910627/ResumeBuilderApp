@@ -1,12 +1,9 @@
 package com.example.myresumeapp.feature.viewmodel
 
-//import androidx.wear.compose.foundation.size
-//import ResumeRepository
+
 import kotlinx.coroutines.flow.flatMapLatest
 import com.example.myresumeapp.data.repository.ResumeRepository
 import android.app.Application
-import android.app.Person
-import androidx.glance.color.DynamicThemeColorProviders.onError
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
@@ -16,10 +13,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.glance.color.DynamicThemeColorProviders.onError
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.example.myresumeapp.core.di.DefaultDispatcherProvider
+import com.example.myresumeapp.core.di.DispatcherProvider
 import com.example.myresumeapp.data.model.Achievements
 import com.example.myresumeapp.data.model.Certificates
 import com.example.myresumeapp.data.model.Experience
@@ -35,13 +33,14 @@ import com.example.myresumeapp.core.utils.toSoftwareBitmap
 import com.example.myresumeapp.data.model.CareerObjective
 import com.example.myresumeapp.data.model.PersonalDetails
 import com.example.myresumeapp.data.model.ResumeData
-import com.example.myresumeapp.data.model.School10Education
-import com.example.myresumeapp.data.model.School12Education
-import com.example.myresumeapp.navigation.Routes
+import com.example.myresumeapp.domain.usecase.BackupResumeUseCase
+import com.example.myresumeapp.domain.usecase.ClearResumeSectionUseCase
+import com.example.myresumeapp.domain.usecase.ManageProfileUseCase
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -60,7 +59,12 @@ import javax.inject.Inject
 class ResumeViewModel @Inject constructor (
     application: Application,
     private val resumeRepository: ResumeRepository,
-    private val savedStateHandle: SavedStateHandle
+    private val clearResumeSectionUseCase: ClearResumeSectionUseCase,
+    private val backupResumeCase: BackupResumeUseCase,
+    private val savedStateHandle: SavedStateHandle,
+    private val manageProfileUseCase: ManageProfileUseCase,
+    private val dispatcherProvider: DispatcherProvider = DefaultDispatcherProvider()
+
 ): AndroidViewModel(application) {
     //    private val resumeRepository = ResumeRepository()
 
@@ -71,17 +75,21 @@ class ResumeViewModel @Inject constructor (
     var isGuestMode by mutableStateOf(false)
 //        private set
 
-//    fun setGuestMode(isGuest: Boolean) {
+    //    fun setGuestMode(isGuest: Boolean) {
 //        isGuestMode = isGuest
 //    }
     private val _uiState = MutableStateFlow(
         UiState(resume = savedStateHandle.get<ResumeData>(RESUME_STATE_KEY) ?: ResumeData())
     )
-    private val internalUiState = mutableStateOf(UiState(resume = savedStateHandle.get<ResumeData>(RESUME_STATE_KEY) ?: ResumeData()))
+    private val internalUiState = mutableStateOf(
+        UiState(
+            resume = savedStateHandle.get<ResumeData>(RESUME_STATE_KEY) ?: ResumeData()
+        )
+    )
     val uiState: UiState get() = internalUiState.value
     val isSynced: StateFlow<Boolean> = snapshotFlow { internalUiState.value.resume.id }
-        .flatMapLatest {id ->
-            if(id.isBlank()) {
+        .flatMapLatest { id ->
+            if (id.isBlank()) {
                 resumeRepository.getResumeFlow()
 
             } else {
@@ -102,12 +110,14 @@ class ResumeViewModel @Inject constructor (
             initialValue = true
         )
 
+    val profilesList = mutableStateOf<List<Pair<String, String>>>(emptyList())
+
     init {
         loadProfiles()
 
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherProvider.io) {
             _uiState
-                .map {it.resume}
+                .map { it.resume }
                 .distinctUntilChanged()
                 .drop(1)
                 .debounce(1000L)
@@ -116,6 +126,7 @@ class ResumeViewModel @Inject constructor (
                 }
         }
     }
+
     private fun updateResumeState(newResume: ResumeData) {
         internalUiState.value = internalUiState.value.copy(resume = newResume)
         savedStateHandle[RESUME_STATE_KEY] = newResume
@@ -159,6 +170,14 @@ class ResumeViewModel @Inject constructor (
         }
     }
 
+    fun clearCurrentSection(route: String) {
+        val currentResume = internalUiState.value.resume
+        val updateResume = clearResumeSectionUseCase(currentResume, route)
+        internalUiState.value = internalUiState.value.copy(
+            resume = updateResume,
+            message = "Section Cleared"
+        )
+    }
 
 
     //it converts a file path into a bitmap(actual image pixels) to show us, and also handles different android versions..
@@ -179,14 +198,14 @@ class ResumeViewModel @Inject constructor (
     }
 
     fun updatePersonal(
-        name: String?,
-        email: String?,
-        phone: String?,
-        country: String?,
-        countryCode: String?,
-        githublink: String?,
-        linkedlink: String?,
-        location: String?
+        name: String? = null,
+        email: String? = null,
+        phone: String? = null,
+        country: String? = null,
+        countryCode: String? = null,
+        githublink: String? = null,
+        linkedlink: String? = null,
+        location: String? = null
     ) {
         val currentResume = internalUiState.value.resume
         internalUiState.value = internalUiState.value.copy(
@@ -218,63 +237,6 @@ class ResumeViewModel @Inject constructor (
             )
         )
     }
-
-    fun exportBackupJson(uri: Uri?) {
-        if (uri == null) return
-        viewModelScope.launch(Dispatchers.IO) {
-            val context = getApplication<Application>()
-            val success = com.example.myresumeapp.core.utils.JsonBackupUtils.exportResumeToJson(context, internalUiState.value.resume, uri)
-            withContext(Dispatchers.Main) {
-                internalUiState.value = internalUiState.value.copy(
-                    message = if (success) "Backup exported successfully!" else "Failed to export backup"
-                )
-            }
-        }
-    }
-
-    fun importBackupJson(uri: Uri?) {
-        if (uri == null) return
-        viewModelScope.launch(Dispatchers.IO) {
-            val context = getApplication<Application>()
-            val importedResume = com.example.myresumeapp.core.utils.JsonBackupUtils.importResumeFromJson(context, uri)
-            withContext(Dispatchers.Main) {
-                if (importedResume != null) {
-                    internalUiState.value = internalUiState.value.copy(
-                        resume = importedResume,
-                        message = "Resume imported successfully!"
-                    )
-                    // Persist to local database
-                    saveFirebase()
-                } else {
-                    internalUiState.value = internalUiState.value.copy(
-                        message = "Invalid JSON backup file"
-                    )
-                }
-            }
-        }
-    }
-
-
-//    fun addQualification() {
-//        val currentList = internalUiState.value.resume.qualificationSkills
-//        updateResume { it.copy(qualifications = currentList + QualificationSkills()) }
-//    }
-//fun addQualification(degree: String?, institution: String?, startYear: String?, endYear: String?, skills: String?) {
-//    val newQualification = QualificationSkills(
-//        degree = degree ?: "",
-//        institution = institution ?: "",
-//        startYear = startYear ?: "",
-//        endYear = endYear ?: "",
-//        skills = skills ?: ""
-//    )
-//
-//    val currentQualifications = internalUiState.value.resume.qualificationSkills.toMutableList()
-//    currentQualifications.add(newQualification)
-//
-//    internalUiState.value = internalUiState.value.copy(
-//        resume = internalUiState.value.resume.copy(qualificationSkills = currentQualifications)
-//    )
-//}
 
     fun updateSchool12Education(
         school12: String?,
@@ -474,10 +436,10 @@ class ResumeViewModel @Inject constructor (
 
 
     fun deleteProfile(id: String) {
-        viewModelScope.launch(Dispatchers.IO){
+        viewModelScope.launch(dispatcherProvider.io) {
             resumeRepository.deleteProfile(id)
             val remainingProfiles = resumeRepository.getAllProfiles()
-            withContext(Dispatchers.Main) {
+            withContext(dispatcherProvider.main) {
                 profilesList.value = remainingProfiles.map {
                     it.first to (it.second.personal.name.ifBlank { "Untitled Resume" })
                 }
@@ -485,16 +447,17 @@ class ResumeViewModel @Inject constructor (
                 if (internalUiState.value.resume.id == id) {
                     val nextProfile = remainingProfiles.firstOrNull()
                     if (nextProfile != null) {
-                        internalUiState.value = internalUiState.value.copy(resume = nextProfile.second)
+                        internalUiState.value =
+                            internalUiState.value.copy(resume = nextProfile.second)
                     } else {
-                        val newResume = resumeRepository.createNewProfile("My Resume")
-                        internalUiState.value = internalUiState.value.copy(resume = newResume)
+                        createNewProfile("My Resume") {}
                     }
                 }
                 loadProfiles()
             }
         }
     }
+
     fun deleteAll(onDone: () -> Unit) {
         val id = internalUiState.value.resume.id
         viewModelScope.launch {
@@ -516,7 +479,7 @@ class ResumeViewModel @Inject constructor (
     fun saveFirebase() {
         viewModelScope.launch {
             internalUiState.value = internalUiState.value.copy(isSaving = true, message = null)
-            val bitmap = withContext(Dispatchers.IO) { localBitmapOrNull() }
+            val bitmap = withContext(dispatcherProvider.io) { localBitmapOrNull() }
             runCatching {
                 resumeRepository.createOrUpdate(internalUiState.value.resume, bitmap)
             }.onSuccess { saved ->
@@ -533,19 +496,19 @@ class ResumeViewModel @Inject constructor (
 
     fun downloadPDF(uri: Uri?) {
         if (uri == null) return
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherProvider.io) {
             runCatching {
                 val bitmap = localBitmapOrNull()
                 val appContext = getApplication<Application>()
                 generateResumePDFToURI(appContext, internalUiState.value.resume, bitmap, uri)
             }.onSuccess {
-                withContext(Dispatchers.Main) {
+                withContext(dispatcherProvider.main) {
                     internalUiState.value = internalUiState.value.copy(
                         message = "PDF saved"
                     )
                 }
             }.onFailure {
-                withContext(Dispatchers.Main) {
+                withContext(dispatcherProvider.main) {
                     internalUiState.value = internalUiState.value.copy(
                         message = "PDF Saving Failed: ${it.message}"
                     )
@@ -556,19 +519,19 @@ class ResumeViewModel @Inject constructor (
 
     fun downloadImage(uri: Uri?) {
         if (uri == null) return
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherProvider.io) {
             runCatching {
                 val bitmap = localBitmapOrNull()
                 val appContext = getApplication<Application>()
                 generateResumeImageToURI(appContext, internalUiState.value.resume, bitmap, uri)
             }.onSuccess {
-                withContext(Dispatchers.Main) {
+                withContext(dispatcherProvider.main) {
                     internalUiState.value = internalUiState.value.copy(
                         message = "Image saved"
                     )
                 }
             }.onFailure {
-                withContext(Dispatchers.Main) {
+                withContext(dispatcherProvider.main) {
                     internalUiState.value = internalUiState.value.copy(
                         message = "Image Saving Failed: ${it.message}"
                     )
@@ -578,16 +541,16 @@ class ResumeViewModel @Inject constructor (
     }
 
     fun downloadPdfToRezumeFolder() {
-        viewModelScope.launch(Dispatchers.IO){
+        viewModelScope.launch(dispatcherProvider.io) {
             runCatching {
                 val bitmap = localBitmapOrNull()
                 val appContext = getApplication<Application>()
                 savePdfToRezumeFolder(appContext, internalUiState.value.resume, bitmap)
             }.onSuccess { uri ->
-                withContext(Dispatchers.Main) {
+                withContext(dispatcherProvider.main) {
                     if (uri != null) {
                         internalUiState.value = internalUiState.value.copy(
-                            message ="PDF saved to Downloads/Rezume folder!"
+                            message = "PDF saved to Downloads/Rezume folder!"
                         )
                     } else {
                         internalUiState.value = internalUiState.value.copy(
@@ -597,7 +560,7 @@ class ResumeViewModel @Inject constructor (
                 }
 
             }.onFailure {
-                withContext(Dispatchers.Main) {
+                withContext(dispatcherProvider.main) {
                     internalUiState.value = internalUiState.value.copy(
                         message = "PDF Saving Failed: ${it.message}"
                     )
@@ -606,27 +569,7 @@ class ResumeViewModel @Inject constructor (
         }
     }
 
-    fun clearCurrentSection(route: String) {
-        val currentResume = internalUiState.value.resume
-        val updatedResume = when (route)  {
-            Routes.PERSONAL -> currentResume.copy(personal = PersonalDetails())
-            Routes.CAREER -> currentResume.copy(career = CareerObjective())
-            Routes.SKILLS -> currentResume.copy(skills = listOf(Skills()))
-            Routes.HIGHEREDUCATION -> currentResume.copy(higherEducation = listOf(HigherEducation()))
-            Routes.SCHOOL10EDUCATION -> currentResume.copy(school10Education = School10Education())
-            Routes.SCHOOL12EDUCATION -> currentResume.copy(school12Education = School12Education())
-            Routes.EXPERIENCE -> currentResume.copy(experience = listOf(Experience()))
-            Routes.PROJECT -> currentResume.copy(projects = listOf(Project()))
-            Routes.CERTIFICATES -> currentResume.copy(certificate = listOf(Certificates()))
-            Routes.ACHIEVEMENTS -> currentResume.copy(achievements = listOf(Achievements()))
-            Routes.LANGUAGE -> currentResume.copy(language = listOf(Language()))
-            else -> currentResume
-        }
-        internalUiState.value = internalUiState.value.copy(
-            resume = updatedResume,
-            message = "Section Cleared"
-        )
-    }
+
     /*
         *
         * //        val school12qualificationToUpdate = currentschool12Qualifications[index]
@@ -858,22 +801,22 @@ class ResumeViewModel @Inject constructor (
         )
     }
 
-    val profilesList = mutableStateOf<List<Pair<String, String>>>(emptyList())
+
 
 
     fun loadProfiles() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val profiles = resumeRepository.getAllProfiles()
-            withContext(Dispatchers.Main) {
-                profilesList.value = profiles.map { it.first to (it.second.personal.name.ifBlank { "Untitled Resume" }) }
+        viewModelScope.launch(dispatcherProvider.io) {
+            val profiles = manageProfileUseCase.getProfileList()
+            withContext(dispatcherProvider.main) {
+                profilesList.value = profiles
             }
         }
     }
 
     fun createNewProfile(title: String, onCreated: () -> Unit) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val newResume = resumeRepository.createNewProfile(title)
-            withContext(Dispatchers.Main) {
+        viewModelScope.launch(dispatcherProvider.io) {
+            val newResume = manageProfileUseCase.createProfile(title)
+            withContext(dispatcherProvider.main) {
                 internalUiState.value = internalUiState.value.copy(resume = newResume)
                 loadProfiles()
                 onCreated()
@@ -881,12 +824,45 @@ class ResumeViewModel @Inject constructor (
         }
     }
 
+    fun exportBackupJson(uri: Uri?) {
+        if (uri == null) return
+        viewModelScope.launch(dispatcherProvider.io) {
+            val success =
+                backupResumeCase.exportToJson(getApplication(), internalUiState.value.resume, uri)
+            withContext(dispatcherProvider.main) {
+                internalUiState.value = internalUiState.value.copy(
+                    message = if (success) "Backup exported successfully!" else "Failed to export backup"
+                )
+            }
+        }
+    }
+
+    fun importBackupJson(uri: Uri?) {
+        if (uri == null) return
+        viewModelScope.launch(dispatcherProvider.io) {
+            val importedResume = backupResumeCase.importFromJson(getApplication(), uri)
+            withContext(dispatcherProvider.main) {
+                if (importedResume != null) {
+                    internalUiState.value = internalUiState.value.copy(
+                        resume = importedResume,
+                        message = "Resume imported successfully!"
+                    )
+                    saveFirebase()
+                } else {
+                    internalUiState.value = internalUiState.value.copy(
+                        message = "Invalid JSON backup file"
+                    )
+                }
+            }
+        }
+    }
+
+
     fun switchProfile(id: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val entity = resumeRepository.getProfileById(id)
-            if (entity != null) {
-                val resumeData = Gson().fromJson(entity.resumeJson, ResumeData::class.java)
-                withContext(Dispatchers.Main) {
+        viewModelScope.launch(dispatcherProvider.io) {
+            val resumeData = manageProfileUseCase.getProfile(id)
+            if (resumeData != null) {
+                withContext(dispatcherProvider.main) {
                     internalUiState.value = internalUiState.value.copy(resume = resumeData)
                 }
             }
@@ -896,7 +872,7 @@ class ResumeViewModel @Inject constructor (
     }
 
     fun syncAllGuestProfilesToCloud() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherProvider.io) {
             resumeRepository.syncAllGuestProfilesToCloud()
         }
     }

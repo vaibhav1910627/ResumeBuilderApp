@@ -30,6 +30,13 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideDispatcherProvider(): DispatcherProvider {
+        return DefaultDispatcherProvider()
+    }
+
+
+    @Provides
+    @Singleton
     fun provideResumeDao(database: ResumeDatabase): ResumeDao {
         return database.resumeDao()
     }
