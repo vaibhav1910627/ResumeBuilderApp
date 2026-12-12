@@ -1,20 +1,24 @@
 package com.example.myresumeapp.data.model
 
 import android.net.Uri
+import androidx.compose.runtime.Immutable
 import java.io.Serializable
 import com.google.gson.annotations.SerializedName
 import com.google.firebase.database.PropertyName
 
-
+@Immutable
 data class Signup(
         val email: String = "",
         val password: String = ""
         ) : Serializable
 
+@Immutable
 data class Login(
     val email: String = "",
     val password: String = ""
 ): Serializable
+
+@Immutable
 data class PersonalDetails(
     val name: String = "",
     val email: String = "",
@@ -27,9 +31,13 @@ data class PersonalDetails(
     val linkedinlink: String = ""
 ): Serializable
 
+
+@Immutable
 data class CareerObjective(
     val careerDescription: String = ""
 ): Serializable
+
+@Immutable
 data class HigherEducation(
     val degree: String = "",
     val institution: String = "",
@@ -39,22 +47,28 @@ data class HigherEducation(
 
 ) : Serializable
 
+@Immutable
 data class Language(
     val language: String = "",
     val proficiency: String = ""
 ) : Serializable
 
+@Immutable
 data class Skills(
     val skill: String = ""
 ): Serializable
 
+@Immutable
 data class Skills2(
     val skill2: String = ""
 ) : Serializable
+
+@Immutable
 data class Skills3(
     val skill3: String = ""
 ): Serializable
 
+@Immutable
 data class Experience(
     val company: String = "",
     val role: String = "",
@@ -63,16 +77,20 @@ data class Experience(
     val responsibilities: String = "",
 ): Serializable
 
+@Immutable
 data class Achievements(
     val achievements: String = "",
     val description: String = ""
 ): Serializable
+
+@Immutable
 data class Project(
     val projectName: String = "",
     val technology: String = "",
     val description: String = ""
 ): Serializable
 
+@Immutable
 data class School10Education(
     val school10: String = "",
     val board10: String = "",
@@ -81,13 +99,15 @@ data class School10Education(
     val percentage10: String =  ""
 ): Serializable
 
-
+@Immutable
 data class Certificates(
     val association: String = "",
     val startMonthYear: String= "",
     val endMonthYear: String = "",
     val topic: String = ""
 ): Serializable
+
+@Immutable
 data class School12Education(
     val school12: String = "",
     val board12: String = "",
@@ -97,7 +117,7 @@ data class School12Education(
 ): Serializable
 
 
-
+@Immutable
 data class ResumeData(
     @get:PropertyName("00_id")
     @SerializedName("00_id")
@@ -156,7 +176,7 @@ data class ResumeData(
     val language: List<Language> = listOf(Language())
 ) : Serializable
 
-
+@Immutable
 data class UiState(
     val resume: ResumeData = ResumeData(),
     val localPhotoUri: Uri? = null,
