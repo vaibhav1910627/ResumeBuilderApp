@@ -161,9 +161,54 @@ fun LoginScreen(
         unfocusedBorderColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
         focusedLabelColor = MaterialTheme.colorScheme.primary
     )
+
+    var currentLang by remember {mutableStateOf("en") }
+
+    val t = if(currentLang == "en") {
+        mapOf(
+            "subtitle" to "ATS-Optimized • PDF Export • Live Preview",
+            "email" to "Email",
+            "password" to "Password",
+            "login" to "Login",
+            "guest" to "Continue as Guest",
+            "noAccount" to "Don't have an account? Sign Up",
+            "langToggle" to "🇫🇷 FR",
+            "welcomeBack" to "Welcome back"
+        ) } else {
+        mapOf(
+            "subtitle" to "Optimisé ATS • Export PDF • Aperçu Direct",
+            "email" to "E-mail",
+            "password" to "Mot de passe",
+            "login" to "Connexion",
+            "guest" to "Continuer en invité",
+            "noAccount" to "Pas de compte ? S'inscrire",
+            "langToggle" to "🇬🇧 EN",
+            "welcomeBack" to "Bon retour"
+        )
+    }
+
     SquareGridBackground {
         Scaffold(
-            containerColor = Color.Transparent
+            containerColor = Color.Transparent,
+            topBar = {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(
+                        onClick = { currentLang = if (currentLang == "en") "fr" else "en" }
+                    ) {
+                        Text (
+                        text = t["langToggle"]!!,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+                }
+            }
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -191,7 +236,7 @@ fun LoginScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Rezume",
+                            text = "Práce",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
@@ -199,7 +244,8 @@ fun LoginScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "ATS-Optimized • PDF Export • Live Preview",
+                            text = t["subtitle"]!!,
+//                                    """ATS-Optimized • PDF Export • Live Preview",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.8f),
                             textAlign = TextAlign.Center
@@ -293,7 +339,7 @@ fun LoginScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Welcome back",
+                            text = t["welcomeBack"]!!,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -326,7 +372,7 @@ fun LoginScreen(
                         OutlinedTextField(
                             value = email,
                             onValueChange = { email = it },
-                            label = { Text("Email Address") },
+                            label = { Text(t["email"]!!) },
                             leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
                             singleLine = true,
                             shape = RoundedCornerShape(16.dp),
@@ -338,7 +384,7 @@ fun LoginScreen(
                         OutlinedTextField(
                             value = password,
                             onValueChange = { password = it },
-                            label = { Text("Password") },
+                            label = { Text(t["password"]!!) },
                             leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                             trailingIcon = {
                                 IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
@@ -437,13 +483,13 @@ fun LoginScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
                         TextButton(onClick = onNavigateToSignup) {
-                            Text("Don't have an account? Sign up")
+                            Text(t["noAccount"]!!)
                         }
 
                         // Guest Login Option
                         TextButton(onClick = onGuestLogin) {
                             Text(
-                                text = "Continue as Guest",
+                                text = t["guest"]!!,
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
