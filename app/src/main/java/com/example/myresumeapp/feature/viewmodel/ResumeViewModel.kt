@@ -885,6 +885,14 @@ class ResumeViewModel @Inject constructor (
     fun updateCustomSections(sections: List<CustomSection>) {
         updateResumeState(uiState.resume.copy(customSections = sections))
     }
+
+    fun updateBuildMode(isLatex: Boolean) {
+        updateResumeState(uiState.resume.copy(isLatexMode = isLatex))
+    }
+
+    fun updateLatexSource(source: String) {
+        updateResumeState(uiState.resume.copy(latexSourceCode = source))
+    }
     fun autofillSampleData() {
         val sampleResume = ResumeData(
             id = "sample_resume",

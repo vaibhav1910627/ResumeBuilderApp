@@ -181,9 +181,26 @@ data class ResumeData(
 
     @get:PropertyName("15_resumeStyle")
     @SerializedName("15_resumeStyle")
-    val resumeStyle: String = "Classic"
+    val resumeStyle: String = "Classic",
+
+    @get:PropertyName("16_isLatexMode")
+    @SerializedName("16_isLatexMode")
+    val isLatexMode: Boolean = false,
+
+    @get:PropertyName("17_latexSourceCode")
+    @SerializedName("17_latexSourceCode")
+    val latexSourceCode: String = """
+        \documentclass{article}
+        \begin{document}
+        \section*{My Resume}
+        \textbf{Name:} John Doe \\
+        \textbf{Email:} john@example.com
+        \end{document}
+    """.trimIndent()
 
 ): Serializable
+
+
 
 @Immutable
 data class UiState(

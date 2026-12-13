@@ -102,6 +102,8 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.IconButton
 import com.example.myresumeapp.components.LocalUse3DCarousel
 import com.example.myresumeapp.feature.editor.CustomSectionScreen
+import com.example.myresumeapp.feature.latex.BuildModeSelectionScreen
+import com.example.myresumeapp.feature.latex.LateXEditorScreen
 import com.example.myresumeapp.feature.settings.SettingsScreen
 
 object Routes {
@@ -132,6 +134,10 @@ object Routes {
     const val PREVIEW = "PREVIEW"
 
     const val CUSTOM_SECTION = "custom_section"
+
+    const val BUILD_MODE_SELECTION = "build_mode_selection"
+
+    const val LATEX_EDITOR = "latex_editor"
 }
 
 val editorRoutes = listOf(
@@ -330,6 +336,26 @@ fun ResumeNavHost(
             popEnterTransition = { fadeIn(animationSpec = tween(300)) },
             popExitTransition = { fadeOut(animationSpec = tween(300)) }
         ) {
+            composable(Routes.BUILD_MODE_SELECTION) {
+                BuildModeSelectionScreen(
+                    onSelectFormBuilder = {
+                        resumeViewModel.updateBuildMode(false)
+                        navController.navigate(Routes.PERSONAL)
+                    },
+                    onSelectLatex = {
+                        resumeViewModel.updateBuildMode(true)
+                        navController.navigate(Routes.LATEX_EDITOR)
+                    }
+                )
+            }
+
+            composable(Routes.LATEX_EDITOR) {
+                LateXEditorScreen(
+                    uiState = resumeViewModel.uiState,
+                    onBack = { navController.popBackStack()},
+                    onUpdateLatexSource = {source -> resumeViewModel.updateLatexSource(source) }
+                )
+            }
             composable(Routes.SIGNUP) {
                 SignupScreen(
                     onSignUp = { email, password, onSuccess, onError ->
@@ -340,7 +366,7 @@ fun ResumeNavHost(
                                 resumeViewModel.isGuestMode = false
 
 
-                                navController.navigate(Routes.PERSONAL) {
+                                navController.navigate(Routes.BUILD_MODE_SELECTION) {
                                     popUpTo(Routes.SIGNUP) { inclusive = true }
                                 }
                             },
@@ -352,7 +378,7 @@ fun ResumeNavHost(
                     onNavigateToLogin = { navController.navigate(Routes.LOGIN) },
                     onGuestLogin = {
                         resumeViewModel.isGuestMode = true
-                        navController.navigate(Routes.PERSONAL)
+                        navController.navigate(Routes.BUILD_MODE_SELECTION)
                     }
                 )
             }
@@ -361,12 +387,12 @@ fun ResumeNavHost(
                     onLoginSuccess = {
                         resumeViewModel.isGuestMode = false
                         resumeViewModel.syncAllGuestProfilesToCloud()
-                        navController.navigate(Routes.PERSONAL)
+                        navController.navigate(Routes.BUILD_MODE_SELECTION)
                     },
                     onNavigateToSignup = { navController.navigate(Routes.SIGNUP) },
                     onGuestLogin = {
                         resumeViewModel.isGuestMode = true
-                        navController.navigate(Routes.PERSONAL)
+                        navController.navigate(Routes.BUILD_MODE_SELECTION)
                     }
                 )
             }
