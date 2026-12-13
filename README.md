@@ -2,7 +2,7 @@
 
 [![Android CI/CD](https://github.com/vaibhav1910627/ResumeBuilderApp/actions/workflows/android.yml/badge.svg)](https://github.com/vaibhav1910627/ResumeBuilderApp/actions/workflows/android.yml)
 
-A modern, native Android application built with **Kotlin**, **Jetpack Compose**, and **Dagger Hilt** featuring **Multiple Resume Profiles (Draft Manager)**, an **ATS Resume Completeness Engine**, **Spring-Physics Step Bar**, **Auth Theme**, **3D Hedgehog Mascot**, **Android 15 Edge-to-Edge Insets**, **Offline-First Architecture (Room Database v2 + WorkManager)**, **Home Screen Glance Widget**, **Compose UI Testing**, and an automated **CI/CD Pipeline (GitHub Actions)**. Allows users to create, preview, and export professional resumes as formatted PDFs, with automatic background synchronization to **Firebase**.
+A modern, native Android application built with **Kotlin**, **Jetpack Compose**, and **Dagger Hilt** featuring **Multiple Resume Profiles (Draft Manager)**, an **ATS Resume Completeness Engine**, **Spring-Physics Step Bar**, **Auth Theme**, **3D Hedgehog Mascot**, **Android 15 Edge-to-Edge Insets**, **Offline-First Architecture (Room Database v2 + WorkManager)**, **Home Screen Glance Widget**, **Compose UI Testing**, **Multi-Style Templates**, **Custom Sections**, **LaTeX-Driven Resume Building**, and an automated **CI/CD Pipeline (GitHub Actions)**. Allows users to create, preview, and export professional resumes as formatted PDFs, with automatic background synchronization to **Firebase**.
 
 ---
 
@@ -31,6 +31,11 @@ A modern, native Android application built with **Kotlin**, **Jetpack Compose**,
 ## 🚀 Features
 
 - **Multiple Resume Profiles (Draft Manager)**: Create, manage, rename, and switch between multiple resume profiles seamlessly from the navigation drawer with Room Database persistence.
+- **Build Mode Selection (Form vs. LaTeX)**: Right after login, signup, or guest mode, choose between the **Standard Form Builder** (guided UI with instant preview) and **LaTeX-Driven Building** (raw LaTeX code editor & PDF compilation).
+- **Multi-Style Resume Templates**: Instantly switch between **Classic**, **Modern**, **Executive**, and **Minimal** resume visual styles using live preview chips.
+- **Custom Sections & Fields**: Create user-defined custom sections (e.g., *Publications, Volunteer Work, Hobbies*) with custom label-value pairs.
+- **LaTeX Resume Editor**: Dedicated code editor screen for writing, copying, and compiling raw LaTeX source code.
+- **Jetpack Compose Performance**: Optimized with `@Immutable` immutability annotations across all core data models to skip unnecessary recompositions during rapid form typing.
 - **Real-Time ATS Score & Completeness Analyzer**: Evaluates 6 core resume sections (0–100%), grades completeness (*Excellent, Good, Needs Improvement*), and provides an interactive bottom sheet with mascot stickers and 1-tap "Fix" buttons that jump directly to incomplete fields.
 - **Spring-Physics Step Progress Bar**: Interactive horizontal volume bar with drag gestures (`pointerInput`), 12 step dots, and bouncy spring snap physics (`Spring.DampingRatioMediumBouncy`) that snaps to step marks and switches editor screens dynamically.
 - **Auth UI & 3D Hedgehog Mascot**: Custom Canvas square grid background with glowing color cells, show/hide password eye toggles, and an animated 3D Hedgehog Mascot (`HedgehogMascot.kt`).
@@ -91,7 +96,8 @@ com.example.myresumeapp/
 │   └── worker/                 # SyncResumeWorker (WorkManager background sync)
 ├── feature/                    # Feature-based presentation layer
 │   ├── auth/                   # Login & Signup screens with SquareGridBackground
-│   ├── editor/                 # Personal, Education, Skills, Experience, etc.
+│   ├── editor/                 # Personal, Education, Skills, Experience, Custom sections
+│   ├── latex/                  # BuildModeSelectionScreen & LateXEditorScreen
 │   ├── preview/                # PreviewScreen & PDF/Image export
 │   └── viewmodel/              # ResumeViewModel (HiltViewModel & Autofill)
 ├── navigation/                 # Navigation graph and routes (NavRoutes.kt)
@@ -141,9 +147,7 @@ graph TD
 
 ### Installation & Setup
 1. Clone the repository:
-   ```bash
-   git clone https://github.com/vaibhav1910627/ResumeBuilderApp.git
-   ```
+   `git clone https://github.com/vaibhav1910627/ResumeBuilderApp.git`
 2. Open the project in Android Studio.
 3. Add your `google-services.json` file inside the `app/` directory (required for Firebase integration).
 4. Sync project with Gradle/JDK set to **Java 17**.
