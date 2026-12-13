@@ -41,6 +41,7 @@ val editorSections = listOf(
     "Achievements",
     "Certificates",
     "Languages",
+    "Custom Section",
     "Preview and Export"
 )
 

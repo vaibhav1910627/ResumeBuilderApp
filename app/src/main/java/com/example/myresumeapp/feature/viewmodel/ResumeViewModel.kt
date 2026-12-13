@@ -31,6 +31,7 @@ import com.example.myresumeapp.core.utils.generateResumePDFToURI
 import com.example.myresumeapp.core.utils.savePdfToRezumeFolder
 import com.example.myresumeapp.core.utils.toSoftwareBitmap
 import com.example.myresumeapp.data.model.CareerObjective
+import com.example.myresumeapp.data.model.CustomSection
 import com.example.myresumeapp.data.model.PersonalDetails
 import com.example.myresumeapp.data.model.ResumeData
 import com.example.myresumeapp.domain.usecase.BackupResumeUseCase
@@ -875,6 +876,14 @@ class ResumeViewModel @Inject constructor (
         viewModelScope.launch(dispatcherProvider.io) {
             resumeRepository.syncAllGuestProfilesToCloud()
         }
+    }
+
+    fun updateResumeStyle(style: String) {
+        updateResumeState(uiState.resume.copy(resumeStyle = style))
+    }
+
+    fun updateCustomSections(sections: List<CustomSection>) {
+        updateResumeState(uiState.resume.copy(customSections = sections))
     }
     fun autofillSampleData() {
         val sampleResume = ResumeData(

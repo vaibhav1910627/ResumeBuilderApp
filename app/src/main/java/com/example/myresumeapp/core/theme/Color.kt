@@ -22,7 +22,7 @@ val md_theme_light_onSecondaryContainer = Color(0xFF0B1D33)
 val md_theme_dark_secondary = Color(0xFFB7C7EA)
 val md_theme_dark_onSecondary = Color(0xFF223147)
 val md_theme_dark_secondaryContainer = Color(0xFF39475E)
-val md_theme_dark_onSecondaryContainer = Color(0xFFD7E3F8)
+val md_theme_dark_onSecondaryContainer = Color(0xFFC7CAF3)
 
 // Tertiary Tonal Palette (Expressive Cyan / Aqua Accent)
 val md_theme_light_tertiary = Color(0xFF00677D)
@@ -42,6 +42,8 @@ val md_theme_light_surface = Color(0xFFFFFFFF)
 val md_theme_light_onSurface = Color(0xFF0F172A)
 val md_theme_light_surfaceVariant = Color(0xFFE0E8F5)
 val md_theme_light_onSurfaceVariant = Color(0xFF414753)
+
+val md_theme_light_surfaceContainer = Color(0xFFE4E9FD)
 val md_theme_light_outline = Color(0xFF717784)
 
 val md_theme_dark_background = Color(0xFF0B1426)

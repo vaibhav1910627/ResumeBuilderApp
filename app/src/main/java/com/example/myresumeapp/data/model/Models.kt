@@ -173,8 +173,17 @@ data class ResumeData(
 
     @get:PropertyName("13_language")
     @SerializedName("13_language")
-    val language: List<Language> = listOf(Language())
-) : Serializable
+    val language: List<Language> = listOf(Language()),
+
+    @get:PropertyName("14_customSections")
+    @SerializedName("14_customSections")
+    val customSections: List<CustomSection> = emptyList(),
+
+    @get:PropertyName("15_resumeStyle")
+    @SerializedName("15_resumeStyle")
+    val resumeStyle: String = "Classic"
+
+): Serializable
 
 @Immutable
 data class UiState(
@@ -184,3 +193,15 @@ data class UiState(
     val lastSaveId: String? = null,
     val message: String? = null
 )
+
+@Immutable
+data class CustomField(
+    val label: String = "",
+    val value: String = ""
+): Serializable
+
+@Immutable
+data class CustomSection(
+    val sectionTitle: String = "",
+    val fields: List<CustomField> = listOf(CustomField())
+): Serializable

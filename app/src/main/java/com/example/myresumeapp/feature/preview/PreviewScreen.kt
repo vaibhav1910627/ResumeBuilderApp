@@ -23,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -53,7 +54,8 @@ fun PreviewScreen(
     onDownloadPDF: (Uri?) -> Unit,
     onDownloadImage: (Uri?) -> Unit,
     onImportBackup: (Uri?) -> Unit,
-    onExportBackup: (Uri?) -> Unit
+    onExportBackup: (Uri?) -> Unit,
+    onUpdateResumeStyle: (String) -> Unit
 
 ) {
 
@@ -96,7 +98,8 @@ fun PreviewScreen(
             title = "Preview & Export",
                 onEdit
         )
-    }) { paddingValues ->
+    }
+    ) { paddingValues ->
         Column(
             Modifier
                 .padding(paddingValues)
@@ -108,6 +111,16 @@ fun PreviewScreen(
             Text("Resume Preview", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(6.dp))
 
+            Row(modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly) {
+                listOf("Classic", "Modern", "Executive", "Minimal").forEach { styleName ->
+                    FilterChip(
+                        selected = uiState.resume.resumeStyle == styleName,
+                        onClick = { onUpdateResumeStyle(styleName) },
+                        label = {Text(styleName) }
+                    )
+                }
+            }
             //resume card
 
             ResumeCard(resume = uiState.resume, modifier = Modifier.fillMaxWidth())

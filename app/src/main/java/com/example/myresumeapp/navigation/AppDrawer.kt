@@ -1,5 +1,7 @@
 package com.example.myresumeapp.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.Icons.Default
@@ -19,6 +22,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.DashboardCustomize
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Info
@@ -43,9 +47,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.example.myresumeapp.core.theme.md_theme_dark_onPrimary
+import com.example.myresumeapp.core.theme.md_theme_dark_onSecondaryContainer
+import com.example.myresumeapp.core.theme.md_theme_light_surfaceContainer
 import com.example.myresumeapp.core.utils.AtsScoreResult
 import com.example.myresumeapp.data.model.ResumeData
 import com.example.myresumeapp.feature.viewmodel.ResumeViewModel
@@ -85,28 +93,35 @@ fun AppDrawerContent(
                     scope.launch { drawerState.close() }
                     onShowAtSheet()
                 },
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                colors = CardDefaults.cardColors(containerColor = md_theme_light_surfaceContainer),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+
+                        .background(md_theme_light_surfaceContainer,
+                            shape = RoundedCornerShape(16.dp))
+                        .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column {
-                        Text("ATS Completeness", style = MaterialTheme.typography.labelMedium)
-                        Text(
-                            "${atsResult.overallScore}% • ${atsResult.grade}",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+//                    Row(modifier = Modifier.background(md_theme_dark_onSecondaryContainer, shape = RoundedCornerShape(16.dp))
+//                        .padding(16.dp)) {
+                        Column(modifier = Modifier) {
+                            Text("ATS Completeness", style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                "${atsResult.overallScore}% • ${atsResult.grade}",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Default.Analytics,
+                            contentDescription = "ATS Score"
                         )
-                    }
-                    Icon(
-                        imageVector = Icons.Default.Analytics,
-                        contentDescription = "ATS Score"
-                    )
+//                    }
                     TextButton(
                         onClick = {
                             scope.launch { drawerState.close() }
@@ -114,11 +129,15 @@ fun AppDrawerContent(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
+                            .padding(start = 16.dp)
+                            .background(md_theme_dark_onSecondaryContainer,
+                                shape = RoundedCornerShape(16.dp)
+                            )
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
                         Text(
-                            "Autofill Sample Resume Data",
-                            color = MaterialTheme.colorScheme.primary,
+                            "Autofill",
+//                            color = MaterialTheme.colorScheme.secondary,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -136,6 +155,7 @@ fun AppDrawerContent(
                 Triple("Achievements", Routes.ACHIEVEMENTS, Default.CheckCircle),
                 Triple("Certificates", Routes.CERTIFICATES, Default.Check),
                 Triple("Languages", Routes.LANGUAGE, Default.Info),
+                Triple("Custom Section", Routes.CUSTOM_SECTION, Default.DashboardCustomize),
                 Triple("Preview & Export", Routes.PREVIEW, Default.Share),
                 Triple("Settings", Routes.SETTINGS, Icons.Outlined.Settings)
             )

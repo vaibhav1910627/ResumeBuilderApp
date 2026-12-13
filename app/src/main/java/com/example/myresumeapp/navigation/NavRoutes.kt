@@ -101,6 +101,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.IconButton
 import com.example.myresumeapp.components.LocalUse3DCarousel
+import com.example.myresumeapp.feature.editor.CustomSectionScreen
 import com.example.myresumeapp.feature.settings.SettingsScreen
 
 object Routes {
@@ -129,6 +130,8 @@ object Routes {
     const val ACHIEVEMENTS = "achievements"
 
     const val PREVIEW = "PREVIEW"
+
+    const val CUSTOM_SECTION = "custom_section"
 }
 
 val editorRoutes = listOf(
@@ -143,7 +146,9 @@ val editorRoutes = listOf(
     Routes.ACHIEVEMENTS,
     Routes.CERTIFICATES,
     Routes.LANGUAGE,
+    Routes.CUSTOM_SECTION,
     Routes.PREVIEW
+
 
 )
 
@@ -479,6 +484,18 @@ fun ResumeNavHost(
                     onFieldChange = resumeViewModel::updateLanguage
                 )
             }
+
+            //this is to add custom sections
+            composable(Routes.CUSTOM_SECTION) {
+                CustomSectionScreen(
+                    uiState = resumeViewModel.uiState,
+                    onPrev = {navController.popBackStack() },
+                    onNext = {navController.navigate(Routes.PREVIEW) },
+                    onUpdateSections = {sections -> resumeViewModel.updateCustomSections(sections)}
+                )
+            }
+
+            //Preview
             composable(Routes.PREVIEW) {
                 PreviewScreen(
                     uiState = resumeViewModel.uiState,
@@ -496,11 +513,13 @@ fun ResumeNavHost(
                     onDownloadPDF = { resumeViewModel.downloadPdfToRezumeFolder() },
                     onDownloadImage = { uri -> resumeViewModel.downloadImage(uri) },
                     onImportBackup = { uri -> resumeViewModel.importBackupJson(uri) },
-                    onExportBackup = { uri -> resumeViewModel.exportBackupJson(uri) }
+                    onExportBackup = { uri -> resumeViewModel.exportBackupJson(uri) },
+                    onUpdateResumeStyle = {style -> resumeViewModel.updateResumeStyle(style)}
 //                        navController.navigate(Routes.PERSONAL)
 //
                 )
             }
+
 
             composable(Routes.SETTINGS) {
                 SettingsScreen(
