@@ -109,18 +109,18 @@ fun AppDrawerContent(
                 ) {
 //                    Row(modifier = Modifier.background(md_theme_dark_onSecondaryContainer, shape = RoundedCornerShape(16.dp))
 //                        .padding(16.dp)) {
-                        Column(modifier = Modifier) {
-                            Text("ATS Completeness", style = MaterialTheme.typography.labelMedium)
-                            Text(
-                                "${atsResult.overallScore}% • ${atsResult.grade}",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.Default.Analytics,
-                            contentDescription = "ATS Score"
+                    Column(modifier = Modifier) {
+                        Text("ATS Completeness", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            "${atsResult.overallScore}% • ${atsResult.grade}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
                         )
+                    }
+                    Icon(
+                        imageVector = Icons.Default.Analytics,
+                        contentDescription = "ATS Score"
+                    )
 //                    }
                     TextButton(
                         onClick = {
@@ -282,6 +282,6 @@ fun AppDrawerContent(
             }
 
 
-}
-}
+        }
+    }
 }
