@@ -44,7 +44,6 @@ fun SignupScreen(
     val primaryGradient = Brush.horizontalGradient(
         colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
     )
-
     SquareGridBackground {
         Scaffold(
             containerColor = Color.Transparent

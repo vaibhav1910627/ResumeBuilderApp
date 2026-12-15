@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -23,20 +24,21 @@ fun HedgehogMascot(
 ) {
     // Subtle breathing/floating animation
     val infiniteTransition = rememberInfiniteTransition(label = "mascotFloating")
-    val offsetY by infiniteTransition.animateFloat(
-        initialValue = -3f,
-        targetValue = 3f,
+    val scale by infiniteTransition.animateFloat(
+        initialValue = 0.95f,
+        targetValue = 1.05f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1800, easing = LinearEasing),
+            animation = tween(1000, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "floatingY"
+        label = "scale"
     )
 
     Box(
         modifier = modifier
             .size(size)
-            .offset(y = offsetY.dp),
+//            .offset(y = offsetY.dp),
+            .graphicsLayer(scaleX = scale, scaleY = scale),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
