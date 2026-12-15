@@ -26,6 +26,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -38,9 +39,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.myresumeapp.components.ResumeCard
 import com.example.myresumeapp.components.ResumeTopAppBar
+import com.example.myresumeapp.core.theme.md_theme_light_onPrimary
+import com.example.myresumeapp.core.theme.md_theme_light_onSecondary
+import com.example.myresumeapp.core.theme.md_theme_light_onSecondaryContainer
+import com.example.myresumeapp.core.theme.md_theme_light_onTertiary
+import com.example.myresumeapp.core.theme.md_theme_light_primary
+import com.example.myresumeapp.core.theme.md_theme_light_secondary
+import com.example.myresumeapp.core.theme.md_theme_light_secondaryContainer
+import com.example.myresumeapp.core.theme.md_theme_light_tertiary
 import com.example.myresumeapp.core.utils.JsonBackupUtils.toFormattedPlainText
 import com.example.myresumeapp.data.model.UiState
 
@@ -94,11 +104,11 @@ fun PreviewScreen(
 
     Scaffold(
         topBar = {
-        ResumeTopAppBar(
-            title = "Preview & Export",
+            ResumeTopAppBar(
+                title = "Preview & Export",
                 onEdit
-        )
-    }
+            )
+        }
     ) { paddingValues ->
         Column(
             Modifier
@@ -111,13 +121,15 @@ fun PreviewScreen(
             Text("Resume Preview", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(6.dp))
 
-            Row(modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
                 listOf("Classic", "Modern", "Executive", "Minimal").forEach { styleName ->
                     FilterChip(
                         selected = uiState.resume.resumeStyle == styleName,
                         onClick = { onUpdateResumeStyle(styleName) },
-                        label = {Text(styleName) }
+                        label = { Text(styleName) }
                     )
                 }
             }
@@ -126,113 +138,128 @@ fun PreviewScreen(
             ResumeCard(resume = uiState.resume, modifier = Modifier.fillMaxWidth())
 
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Button(
-                    onClick = onSaveDatabase,
-                    enabled = !uiState.isSaving,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Text(if (uiState.isSaving) "Saving..." else "Save")
-                }
-                Button(
-                    onClick = {
-                        createPDF.launch("Resume_${uiState.resume.personal.name.ifBlank { "My" }}.pdf")
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Text("Download PDF")
-                }
-                Button(
-                    onClick = {
-                        createImage.launch("Resume_${uiState.resume.personal.name.ifBlank { "My" }}.pdf")
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Text("Download as Image")
-                }
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Button(
-                    onClick = { createJson.launch("Resume_Backup_${uiState.resume.personal.name.ifBlank { "Data" }}.json") },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary,
-                        contentColor = MaterialTheme.colorScheme.onSecondary
-                    )
-                ) {
-                    Text("Export JSON")
-                }
-                Button(
-                    onClick = { openJson.launch(arrayOf("application/json", "*/*")) },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary,
-                        contentColor = MaterialTheme.colorScheme.onSecondary
-                    )
-                ) {
-                    Text("Import JSON")
-                }
-
-                Button(
-                    onClick = { onDownloadPDF(null) },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.tertiary,
-                        contentColor = MaterialTheme.colorScheme.onTertiary
-                    )
-                ) {
-                    Text("Save to Rezume")
-                }
-            }
-
-            Button(onClick = {
-                val text = uiState.resume.toFormattedPlainText()
-                clipboardManager.setText(AnnotatedString(text))
-                Toast.makeText(context, "Resume copied to clipboard!", Toast.LENGTH_SHORT).show()
-            },
+            Button(
+                onClick = {
+                    createPDF.launch("Resume_${uiState.resume.personal.name.ifBlank { "My" }}.pdf")
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                )
+                    containerColor = md_theme_light_primary,
+                    contentColor = md_theme_light_onPrimary,
+                ),
+                elevation = ButtonDefaults.buttonElevation(4.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.ContentCopy,
-                    contentDescription = "Copy Plain Text",
-                    modifier = Modifier.size(10.dp)
+                Text(
+                    "Download PDF Resume",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
                 )
-                Spacer(Modifier.width(6.dp))
-                Text("Copy Plain Text")
             }
 
+            Spacer(Modifier.height(8.dp))
 
-            uiState.message?.let {
-                Text(
-                    it,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = onSaveDatabase,
+                        enabled = !uiState.isSaving,
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = md_theme_light_secondary,
+                            contentColor = md_theme_light_onSecondary
+                        )
+                    ) {
+                        Text(if (uiState.isSaving) "Saving..." else "Save")
+                    }
+
+                    Button(
+                        onClick = { onDownloadPDF(null) },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = md_theme_light_tertiary,
+                            contentColor = md_theme_light_onTertiary
+                        )
+                    ) {
+                        Text("Save to Práce Folder")
+                    }
+
+                    Button(
+                        onClick = {
+                            createImage.launch("Resume_${uiState.resume.personal.name.ifBlank { "My" }}.png")
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = md_theme_light_secondaryContainer,
+                            contentColor = md_theme_light_onSecondaryContainer
+                        )
+                    ) {
+                        Text("As Image")
+                    }
+                }
+
+                Spacer(Modifier.height(4.dp))
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = { createJson.launch("Resume_Backup_${uiState.resume.personal.name.ifBlank { "Data" }}.json") },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Export JSON", style = MaterialTheme.typography.bodySmall)
+                        }
+
+                        OutlinedButton(
+                            onClick = { openJson.launch(arrayOf("application/json", "*/*")) },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Import JSON", style = MaterialTheme.typography.bodySmall)
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                val text = uiState.resume.toFormattedPlainText()
+                                clipboardManager.setText(AnnotatedString(text))
+                                Toast.makeText(
+                                    context,
+                                    "Copied to clipboard!",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.ContentCopy,
+                                contentDescription = "Copy Plain Text",
+                                modifier = Modifier.size(10.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text("Copy Text")
+                        }
+                    }
+
+
+                    uiState.message?.let {
+                        Text(
+                            it,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             }
         }
-    }
-}
 
-fun sharePdfFile(context: android.content.Context, uri: Uri) {
-    val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-        type = "application/pdf"
-        putExtra(android.content.Intent.EXTRA_STREAM, uri)
-        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    val chooser = android.content.Intent.createChooser(intent, "Share Resume PDF")
-    chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-    context.startActivity(chooser)
-}
+        fun sharePdfFile(context: android.content.Context, uri: Uri) {
+            val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                type = "application/pdf"
+                putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val chooser = android.content.Intent.createChooser(intent, "Share Resume PDF")
+            chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(chooser)
+        }
