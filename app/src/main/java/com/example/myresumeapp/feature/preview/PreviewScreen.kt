@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.widget.Toast
@@ -28,7 +29,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -66,6 +70,7 @@ import com.example.myresumeapp.core.theme.md_theme_light_secondaryContainer
 import com.example.myresumeapp.core.theme.md_theme_light_tertiary
 import com.example.myresumeapp.core.utils.JsonBackupUtils.toFormattedPlainText
 import com.example.myresumeapp.core.utils.generateResumeImageToURI
+import com.example.myresumeapp.core.utils.generateResumePDFToURI
 import com.example.myresumeapp.data.model.ResumeData
 import com.example.myresumeapp.data.model.UiState
 import com.google.firebase.database.core.RepoManager.resume
@@ -123,12 +128,12 @@ fun PreviewScreen(
         }
 
     Scaffold(
-        topBar = {
-            ResumeTopAppBar(
-                title = "Preview & Export",
-                onEdit
-            )
-        }
+//        topBar = {
+//            ResumeTopAppBar(
+//                title = "Preview & Export",
+//                onEdit
+//            )
+//        }
     ) { paddingValues ->
         Column(
             Modifier
@@ -138,7 +143,7 @@ fun PreviewScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Resume Preview", style = MaterialTheme.typography.headlineMedium)
+            Text("Preview", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
 
             Row(
@@ -157,6 +162,7 @@ fun PreviewScreen(
 
             ResumeCard(resume = uiState.resume, modifier = Modifier.fillMaxWidth())
 
+//            Spacer(Modifier.height(4.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -203,7 +209,7 @@ fun PreviewScreen(
                             Box(
                                 modifier = Modifier
                                     .width(32.dp)
-                                    .fillMaxWidth()
+                                    .fillMaxHeight()
                                     .clickable { showDownloadMenu = true },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -222,7 +228,7 @@ fun PreviewScreen(
                             expanded = showDownloadMenu,
                             onDismissRequest = { showDownloadMenu = false },
                             containerColor = MaterialTheme.colorScheme.surface,
-                            offset = DpOffset(x = 320.dp, y = 4.dp)
+                            offset = DpOffset(x = 400.dp, y = 4.dp)
 
                         ) {
                             DropdownMenuItem(
@@ -244,7 +250,29 @@ fun PreviewScreen(
 
 
                 //COpy Button
-                Box(modifier = Modifier.weight(0.5f)) {
+
+            }
+
+//            Spacer(Modifier.height(2.dp))
+
+//            Row(
+//                horizontalArrangement = Arrangement.spacedBy(12.dp),
+//            ) {
+//                OutlinedButton(
+//                    onClick = { createJson.launch("Resume_Backup_${uiState.resume.personal.name.ifBlank { "Data" }}.json") },
+//                    modifier = Modifier.width(200.dp)
+//                ) {
+//                    Text("Export JSON", style = MaterialTheme.typography.bodySmall)
+//                }
+//
+//            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -252,10 +280,10 @@ fun PreviewScreen(
                         shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        border = BorderStroke(
-                            1.dp,
-                            MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                        )
+//                        border = BorderStroke(
+//                            1.dp,
+//                            MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+//                        )
                     ) {
                         Row(
                             modifier = Modifier.fillMaxSize(),
@@ -282,10 +310,10 @@ fun PreviewScreen(
                                     Icon(
                                         imageVector = Icons.Outlined.ContentCopy,
                                         contentDescription = "Plain Text",
-                                        modifier = Modifier.size(14.dp)
+                                        modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Copy", style = MaterialTheme.typography.bodySmall)
+                                    Text("Copy", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                                 }
                             }
 
@@ -293,7 +321,7 @@ fun PreviewScreen(
                                 modifier = Modifier
                                     .fillMaxHeight(0.5f)
                                     .width(1.dp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                             )
                             Box(
                                 modifier = Modifier
@@ -339,20 +367,71 @@ fun PreviewScreen(
                         )
                     }
                 }
-            }
 
-            Spacer(Modifier.height(4.dp))
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                OutlinedButton(
-                    onClick = { createJson.launch("Resume_Backup_${uiState.resume.personal.name.ifBlank { "Data" }}.json") },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Export JSON", style = MaterialTheme.typography.bodySmall)
+                Box(modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.Center) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+//                        border = BorderStroke(
+//                            1.dp,
+//                            MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+//                        )
+                    ) {
+                        Box(
+                            modifier = Modifier
+//                                .fillMaxSize()
+                                .clickable {
+                                    createJson.launch("Resume_Backup_${uiState.resume.personal.name.ifBlank { "Data" }}.json")
+                                }
+                                .padding(horizontal = 24.dp,vertical = 12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "Export JSON",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                 }
 
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(56.dp),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+//                    border = BorderStroke(
+//                        1.dp,
+//                        MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+//                    )
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clickable {
+//                                createPDF.launch("Resume_${uiState.resume.personal.name.ifBlank { "My" }}.pdf")
+                                shareResumePdfDirectly(context, uiState)
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Outlined.Share,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text("Share"/*, fontWeight = FontWeight.Bold*/)
+                        }
+                    }
+                }
             }
             Spacer(Modifier.height(100.dp))
 
@@ -367,7 +446,7 @@ fun PreviewScreen(
     }
 }
 
-fun sharePdfFile(context: android.content.Context, uri: Uri) {
+fun sharePdfFile(context: Context, uri: Uri) {
     val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
         type = "application/pdf"
         putExtra(android.content.Intent.EXTRA_STREAM, uri)
@@ -376,6 +455,35 @@ fun sharePdfFile(context: android.content.Context, uri: Uri) {
     val chooser = android.content.Intent.createChooser(intent, "Share Resume PDF")
     chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
     context.startActivity(chooser)
+}
+
+fun shareResumePdfDirectly(context: Context, uiState: UiState) {
+    try {
+        val cachePath = File(context.cacheDir, "pdf")
+        cachePath.mkdirs()
+        val file = File(cachePath, "Resume_${uiState.resume.personal.name.ifBlank { "My" }}.pdf")
+
+        val uri = Uri.fromFile(file)
+        generateResumePDFToURI(context,uiState.resume, null, uri)
+
+        val pdfUri: Uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            file
+        )
+
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/pdf"
+            putExtra(Intent.EXTRA_STREAM, pdfUri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+
+        val chooser = Intent.createChooser(intent, "Share Resume via")
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(chooser)
+    } catch(e: Exception) {
+        Toast.makeText(context, "Failed to share: ${e.message}", Toast.LENGTH_SHORT).show()
+    }
 }
 
 fun copyResumeImageToClipboard(context: Context, resume: ResumeData) {

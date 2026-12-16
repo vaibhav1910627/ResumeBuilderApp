@@ -17,6 +17,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import com.example.myresumeapp.data.model.ResumeData
 import java.io.File
+import java.io.FileOutputStream
 
 private const val PAGE_WIDTH = 595
 private const val PAGE_HEIGHT = 842
@@ -34,9 +35,14 @@ fun generateResumePDFToURI(
     drawResumeContent(page.canvas, resume, photo)
 
     pdf.finishPage(page)
-
-    context.contentResolver.openOutputStream(outputURI)?.use { out ->
-        pdf.writeTo(out)
+    if (outputURI.scheme == "file") {
+        FileOutputStream(File(outputURI.path!!)).use { out ->
+            pdf.writeTo(out)
+        }
+    } else {
+        context.contentResolver.openOutputStream(outputURI)?.use { out ->
+            pdf.writeTo(out)
+        }
     }
     pdf.close()
 }
@@ -112,7 +118,8 @@ fun drawResumeContent(
     canvas.drawText(capitalizedName, centerX, y, namePaint)
     y += 20f
 
-    val contactInfo = "${resume.personal.email}  |  ${resume.personal.phone}  |  ${resume.personal.location}"
+    val contactInfo =
+        "${resume.personal.email}  |  ${resume.personal.phone}  |  ${resume.personal.location}"
     canvas.drawText(contactInfo, centerX, y, centeredDetailPaint)
     y += 14f
 
@@ -156,9 +163,10 @@ fun drawResumeContent(
     val tools = resume.skills3.map { it.skill3 }.filter { it.isNotBlank() }
     val spokenLangs = resume.language
         .filter { it.language.isNotBlank() }
-        .map{if(it.proficiency.isNotBlank()) "${it.language} (${it.proficiency})" else it.language }
+        .map { if (it.proficiency.isNotBlank()) "${it.language} (${it.proficiency})" else it.language }
 
-    val hasAnySkills = techSkills.isNotEmpty() || frameworks.isNotEmpty() || tools.isNotEmpty() || spokenLangs.isNotEmpty()
+    val hasAnySkills =
+        techSkills.isNotEmpty() || frameworks.isNotEmpty() || tools.isNotEmpty() || spokenLangs.isNotEmpty()
 
     if (hasAnySkills) {
         canvas.drawText("TECHNICAL SKILLS & LANGUAGES", 40f, y, headerPaint)
@@ -167,25 +175,53 @@ fun drawResumeContent(
         if (techSkills.isNotEmpty()) {
             canvas.drawText("Languages & Core: ", 40f, y, boldTextPaint)
             val prefixW = boldTextPaint.measureText("Languages & Core: ")
-            y = drawMultiLine(canvas, techSkills.joinToString(", "), 40f + prefixW, y, (PAGE_WIDTH - 80 - prefixW.toInt()), textPaint)
+            y = drawMultiLine(
+                canvas,
+                techSkills.joinToString(", "),
+                40f + prefixW,
+                y,
+                (PAGE_WIDTH - 80 - prefixW.toInt()),
+                textPaint
+            )
         }
 
         if (frameworks.isNotEmpty()) {
             canvas.drawText("Frameworks & Tech: ", 40f, y, boldTextPaint)
             val prefixW = boldTextPaint.measureText("Frameworks & Tech: ")
-            y = drawMultiLine(canvas, frameworks.joinToString(", "), 40f + prefixW, y, (PAGE_WIDTH - 80 - prefixW.toInt()), textPaint)
+            y = drawMultiLine(
+                canvas,
+                frameworks.joinToString(", "),
+                40f + prefixW,
+                y,
+                (PAGE_WIDTH - 80 - prefixW.toInt()),
+                textPaint
+            )
         }
 
         if (tools.isNotEmpty()) {
             canvas.drawText("Tools & Platforms: ", 40f, y, boldTextPaint)
             val prefixW = boldTextPaint.measureText("Tools & Platforms: ")
-            y = drawMultiLine(canvas, tools.joinToString(", "), 40f + prefixW, y, (PAGE_WIDTH - 80 - prefixW.toInt()), textPaint)
+            y = drawMultiLine(
+                canvas,
+                tools.joinToString(", "),
+                40f + prefixW,
+                y,
+                (PAGE_WIDTH - 80 - prefixW.toInt()),
+                textPaint
+            )
         }
 
         if (spokenLangs.isNotEmpty()) {
             canvas.drawText("Languages Spoken: ", 40f, y, boldTextPaint)
             val prefixW = boldTextPaint.measureText("Languages Spoken: ")
-            y = drawMultiLine(canvas, spokenLangs.joinToString(", "), 40f + prefixW, y, (PAGE_WIDTH - 80 - prefixW.toInt()), textPaint)
+            y = drawMultiLine(
+                canvas,
+                spokenLangs.joinToString(", "),
+                40f + prefixW,
+                y,
+                (PAGE_WIDTH - 80 - prefixW.toInt()),
+                textPaint
+            )
         }
 
         y += 4f
@@ -216,7 +252,12 @@ fun drawResumeContent(
             canvas.drawText("• ${exp.company}", 40f, y, boldTextPaint)
             val compWidth = boldTextPaint.measureText("• ${exp.company}")
             canvas.drawText(" — (${exp.role})", 40f + compWidth, y, italicPaint)
-            canvas.drawText("${exp.startMonthYear} - ${exp.endMonthYear}", (pageWidth - 40).toFloat(), y, datePaint)
+            canvas.drawText(
+                "${exp.startMonthYear} - ${exp.endMonthYear}",
+                (pageWidth - 40).toFloat(),
+                y,
+                datePaint
+            )
             y += 14f
             y = drawMultiLine(canvas, exp.responsibilities, 55f, y, pageWidth - 95, textPaint)
             y += 6f
@@ -231,7 +272,12 @@ fun drawResumeContent(
 
     resume.higherEducation.forEach { qual ->
         canvas.drawText("• ${qual.degree}, ${qual.institution}", 40f, y, boldTextPaint)
-        canvas.drawText("${qual.startYear} - ${qual.endYear}", (pageWidth - 40).toFloat(), y, datePaint)
+        canvas.drawText(
+            "${qual.startYear} - ${qual.endYear}",
+            (pageWidth - 40).toFloat(),
+            y,
+            datePaint
+        )
         y += 14f
         canvas.drawText("CGPA: ${qual.CGPA}", 55f, y, textPaint)
         y += 14f
@@ -240,7 +286,12 @@ fun drawResumeContent(
     resume.school12Education.let { edu ->
         if (edu.school12.isNotBlank()) {
             canvas.drawText("• Class 12, ${edu.school12}", 40f, y, textPaint)
-            canvas.drawText("${edu.startYear12} - ${edu.endYear12}", (pageWidth - 40).toFloat(), y, datePaint)
+            canvas.drawText(
+                "${edu.startYear12} - ${edu.endYear12}",
+                (pageWidth - 40).toFloat(),
+                y,
+                datePaint
+            )
             y += 14f
             canvas.drawText("Percentage: ${edu.percentage12}%", 55f, y, textPaint)
             y += 14f
@@ -250,7 +301,12 @@ fun drawResumeContent(
     resume.school10Education.let { edu ->
         if (edu.school10.isNotBlank()) {
             canvas.drawText("• Class 10, ${edu.school10}", 40f, y, textPaint)
-            canvas.drawText("${edu.startYear10} - ${edu.endYear10}", (pageWidth - 40).toFloat(), y, datePaint)
+            canvas.drawText(
+                "${edu.startYear10} - ${edu.endYear10}",
+                (pageWidth - 40).toFloat(),
+                y,
+                datePaint
+            )
             y += 14f
             canvas.drawText("Percentage: ${edu.percentage10}%", 55f, y, textPaint)
             y += 8f
@@ -265,7 +321,12 @@ fun drawResumeContent(
         y += 16f
         resume.certificate.forEach { cert ->
             canvas.drawText("• ${cert.topic} — ${cert.association}", 40f, y, textPaint)
-            canvas.drawText("${cert.startMonthYear} - ${cert.endMonthYear}", (pageWidth - 40).toFloat(), y, datePaint)
+            canvas.drawText(
+                "${cert.startMonthYear} - ${cert.endMonthYear}",
+                (pageWidth - 40).toFloat(),
+                y,
+                datePaint
+            )
             y += 14f
         }
     }
@@ -312,7 +373,10 @@ fun savePdfToRezumeFolder(
             val contentValues = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                 put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Rezume")
+                put(
+                    MediaStore.MediaColumns.RELATIVE_PATH,
+                    "${Environment.DIRECTORY_DOWNLOADS}/Rezume"
+                )
             }
             val resolver = context.contentResolver
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)

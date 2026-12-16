@@ -3,4 +3,10 @@
     <cache-path
         name="shared_images"
         path="images/"/>
+    <cache-path
+        name="shared_pdf"
+        path="pdf/"/>
+    <cache-path
+        name="shared_cache"
+        path="."/>
 </paths>
