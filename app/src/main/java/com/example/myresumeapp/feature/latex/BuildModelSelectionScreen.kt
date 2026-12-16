@@ -1,5 +1,8 @@
 package com.example.myresumeapp.feature.latex
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -23,12 +26,17 @@ import com.example.myresumeapp.components.ResumeTopAppBar
 @Composable
 fun BuildModeSelectionScreen(
     onSelectFormBuilder: () -> Unit,
-    onSelectLatex: () -> Unit
+    onSelectLatex: () -> Unit,
+    onImportJson: (Uri) -> Unit
 ) {
+
+    val openJson =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) onImportJson(uri)
+        }
     Scaffold(
-        topBar = {ResumeTopAppBar(title = "Choose Build Mode") }
-    ) {
-        padding ->
+        topBar = { ResumeTopAppBar(title = "Choose Build Mode") }
+    ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
@@ -37,12 +45,17 @@ fun BuildModeSelectionScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("How would you like to build your resume?", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                "How would you like to build your resume?",
+                style = MaterialTheme.typography.headlineSmall
+            )
             Spacer(Modifier.height(32.dp))
 
             Button(
                 onClick = onSelectFormBuilder,
-                modifier = Modifier.fillMaxWidth().height(56.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
             ) {
                 Text("Standard Form Builder (Guided UI)")
             }
@@ -51,9 +64,22 @@ fun BuildModeSelectionScreen(
 
             OutlinedButton(
                 onClick = onSelectLatex,
-                modifier = Modifier.fillMaxWidth().height(56.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
             ) {
                 Text("LaTeX-Driven Building (Raw Code & PDF)")
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            OutlinedButton(
+                onClick = { openJson.launch(arrayOf("application/json", "*/*")) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+            ) {
+                Text("Restore from JSON Backup")
             }
         }
     }

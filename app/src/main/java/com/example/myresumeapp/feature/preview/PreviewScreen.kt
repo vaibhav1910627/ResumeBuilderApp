@@ -1,27 +1,36 @@
 package com.example.myresumeapp.feature.preview
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -29,18 +38,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import com.example.myresumeapp.components.ResumeCard
 import com.example.myresumeapp.components.ResumeTopAppBar
 import com.example.myresumeapp.core.theme.md_theme_light_onPrimary
@@ -52,7 +65,12 @@ import com.example.myresumeapp.core.theme.md_theme_light_secondary
 import com.example.myresumeapp.core.theme.md_theme_light_secondaryContainer
 import com.example.myresumeapp.core.theme.md_theme_light_tertiary
 import com.example.myresumeapp.core.utils.JsonBackupUtils.toFormattedPlainText
+import com.example.myresumeapp.core.utils.generateResumeImageToURI
+import com.example.myresumeapp.data.model.ResumeData
 import com.example.myresumeapp.data.model.UiState
+import com.google.firebase.database.core.RepoManager.resume
+import java.io.File
+import java.io.FileOutputStream
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,6 +103,8 @@ fun PreviewScreen(
             if (uri != null) onExportBackup(uri)
         }
 
+    var showDownloadMenu by remember { mutableStateOf(false) }
+    var showCopyMenu by remember { mutableStateOf(false) }
     val openJson =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) onImportBackup(uri)
@@ -137,126 +157,246 @@ fun PreviewScreen(
 
             ResumeCard(resume = uiState.resume, modifier = Modifier.fillMaxWidth())
 
-            Row(modifier = Modifier.fillMaxWidth(),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Button(
-                    onClick = {
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(modifier = Modifier.weight(1.5f)) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        tonalElevation = 4.dp
+                    ) {
+
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clickable {
 //                    createPDF.launch("Resume_${uiState.resume.personal.name.ifBlank { "My" }}.pdf")
-                        onDownloadPDF(null)
-                    },
-                    modifier = Modifier
-                        .weight(1.9f)
-                        .height(56.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = md_theme_light_primary,
-                        contentColor = md_theme_light_onPrimary,
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(4.dp)
-                ) {
-                    Text(
-                        "Download PDF",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                                        onDownloadPDF(null)
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    "Download",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            VerticalDivider(
+                                modifier = Modifier
+                                    .fillMaxHeight(0.5f)
+                                    .width(1.dp),
+                                color = MaterialTheme.colorScheme.onPrimary.copy(0.4f)
+                            )
 
+                            Box(
+                                modifier = Modifier
+                                    .width(32.dp)
+                                    .fillMaxWidth()
+                                    .clickable { showDownloadMenu = true },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowDropDown,
+                                    contentDescription = "More Options",
+                                )
+                            }
+                        }
+                    }
+
+
+//                    Box(modifier = Modifier.fillMaxWidth()
+//                        .wrapContentSize(Alignment.Center))
+                        DropdownMenu(
+                            expanded = showDownloadMenu,
+                            onDismissRequest = { showDownloadMenu = false },
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            offset = DpOffset(x = 320.dp, y = 4.dp)
+
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("PDF") },
+                                onClick = {
+                                    showDownloadMenu = false
+                                    onDownloadPDF(null)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Image") },
+                                onClick = {
+                                    showDownloadMenu = false
+                                    onDownloadImage(null)
+                                }
+                            )
+                        }
+                    }
+
+
+                //COpy Button
+                Box(modifier = Modifier.weight(0.5f)) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        border = BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clickable {
+                                        val text = uiState.resume.toFormattedPlainText()
+                                        clipboardManager.setText(AnnotatedString(text))
+                                        Toast.makeText(
+                                            context,
+                                            "Copied to clipboard!",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+
+                                    Icon(
+                                        imageVector = Icons.Outlined.ContentCopy,
+                                        contentDescription = "Plain Text",
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Copy", style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+
+                            VerticalDivider(
+                                modifier = Modifier
+                                    .fillMaxHeight(0.5f)
+                                    .width(1.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .width(36.dp)
+                                    .fillMaxHeight()
+                                    .clickable { showCopyMenu = true },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowDropDown,
+                                    contentDescription = "More Copy Options"
+                                )
+                            }
+                        }
+                    }
+
+                    DropdownMenu(
+                        expanded = showCopyMenu,
+                        onDismissRequest = { showCopyMenu = false },
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Copy Plain Text") },
+                            onClick = {
+                                showCopyMenu = false
+                                val text = uiState.resume.toFormattedPlainText()
+                                clipboardManager.setText(AnnotatedString(text))
+                                Toast.makeText(context, "Copied plain text!", Toast.LENGTH_SHORT)
+                                    .show()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Image") },
+                            onClick = {
+                                showCopyMenu = false
+                                copyResumeImageToClipboard(context, uiState.resume)
+                                Toast.makeText(
+                                    context,
+                                    "Saved PDF directly to folder!",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(4.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 OutlinedButton(
-                    onClick = {
-                        val text = uiState.resume.toFormattedPlainText()
-                        clipboardManager.setText(AnnotatedString(text))
-                        Toast.makeText(
-                            context,
-                            "Copied to clipboard!",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    },
-                    modifier = Modifier.weight(0.4f).height(56.dp)
+                    onClick = { createJson.launch("Resume_Backup_${uiState.resume.personal.name.ifBlank { "Data" }}.json") },
+                    modifier = Modifier.weight(1f)
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.ContentCopy,
-                        contentDescription = "Copy Plain Text",
-                        modifier = Modifier.size(14.dp)
-                    )
-//                    Spacer(Modifier.width(4.dp))
-//                    Text("Copy Text", style = MaterialTheme.typography.bodySmall)
+                    Text("Export JSON", style = MaterialTheme.typography.bodySmall)
                 }
+
             }
-
-            Spacer(Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(
-                        onClick = onSaveDatabase,
-                        enabled = !uiState.isSaving,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = md_theme_light_secondary,
-                            contentColor = md_theme_light_onSecondary
-                        )
-                    ) {
-                        Text(if (uiState.isSaving) "Saving..." else "Save")
-                    }
-
-//
-
-                    Button(
-                        onClick = {
-                            createImage.launch("Resume_${uiState.resume.personal.name.ifBlank { "My" }}.png")
-                        },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = md_theme_light_secondaryContainer,
-                            contentColor = md_theme_light_onSecondaryContainer
-                        )
-                    ) {
-                        Text("As Image")
-                    }
-                }
-
-                Spacer(Modifier.height(4.dp))
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        OutlinedButton(
-                            onClick = { createJson.launch("Resume_Backup_${uiState.resume.personal.name.ifBlank { "Data" }}.json") },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Export JSON", style = MaterialTheme.typography.bodySmall)
-                        }
-
-                        OutlinedButton(
-                            onClick = { openJson.launch(arrayOf("application/json", "*/*")) },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Import JSON", style = MaterialTheme.typography.bodySmall)
-                        }
+            Spacer(Modifier.height(100.dp))
 
 
-                    }
-
-
-                    uiState.message?.let {
-                        Text(
-                            it,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
+            uiState.message?.let {
+                Text(
+                    it,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
         }
+    }
+}
 
-        fun sharePdfFile(context: android.content.Context, uri: Uri) {
-            val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                type = "application/pdf"
-                putExtra(android.content.Intent.EXTRA_STREAM, uri)
-                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            val chooser = android.content.Intent.createChooser(intent, "Share Resume PDF")
-            chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(chooser)
-        }
+fun sharePdfFile(context: android.content.Context, uri: Uri) {
+    val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+        type = "application/pdf"
+        putExtra(android.content.Intent.EXTRA_STREAM, uri)
+        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    val chooser = android.content.Intent.createChooser(intent, "Share Resume PDF")
+    chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(chooser)
+}
+
+fun copyResumeImageToClipboard(context: Context, resume: ResumeData) {
+    try {
+        val cachePath = File(context.cacheDir, "images")
+        cachePath.mkdirs()
+        val file = File(cachePath, "resume_image.png")
+
+        val imageUri: Uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            file
+        )
+        generateResumeImageToURI(context, resume, null, imageUri)
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = ClipData.newUri(context.contentResolver, "Resume Image", imageUri)
+        clipboard.setPrimaryClip(clip)
+
+        Toast.makeText(context, "Resume copied to clipboard as image!", Toast.LENGTH_SHORT).show()
+    } catch (e: Exception) {
+        Toast.makeText(context, "Failed to copy image: ${e.message}", Toast.LENGTH_SHORT).show()
+
+    }
+}

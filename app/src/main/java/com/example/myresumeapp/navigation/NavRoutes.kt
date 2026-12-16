@@ -345,6 +345,10 @@ fun ResumeNavHost(
                     onSelectLatex = {
                         resumeViewModel.updateBuildMode(true)
                         navController.navigate(Routes.LATEX_EDITOR)
+                    },
+                    onImportJson = { uri ->
+                        resumeViewModel.importBackupJson(uri)
+                        navController.navigate(Routes.PREVIEW)
                     }
                 )
             }

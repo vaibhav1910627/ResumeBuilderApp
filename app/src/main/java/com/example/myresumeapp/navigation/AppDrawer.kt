@@ -160,6 +160,7 @@ fun AppDrawerContent(
             Spacer(modifier = androidx.compose.ui.Modifier.height(8.dp))
 
             val navItems = listOf(
+                Triple("Build Mode", Routes.BUILD_MODE_SELECTION, Default.Build),
                 Triple("Personal Details", Routes.PERSONAL, Default.Person),
                 Triple("Career Objective", Routes.CAREER, Default.Star),
                 Triple("Skills", Routes.SKILLS, Default.Build),
