@@ -137,25 +137,50 @@ fun PreviewScreen(
 
             ResumeCard(resume = uiState.resume, modifier = Modifier.fillMaxWidth())
 
+            Row(modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Button(
+                    onClick = {
+//                    createPDF.launch("Resume_${uiState.resume.personal.name.ifBlank { "My" }}.pdf")
+                        onDownloadPDF(null)
+                    },
+                    modifier = Modifier
+                        .weight(1.9f)
+                        .height(56.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = md_theme_light_primary,
+                        contentColor = md_theme_light_onPrimary,
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(4.dp)
+                ) {
+                    Text(
+                        "Download PDF",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
 
-            Button(
-                onClick = {
-                    createPDF.launch("Resume_${uiState.resume.personal.name.ifBlank { "My" }}.pdf")
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = md_theme_light_primary,
-                    contentColor = md_theme_light_onPrimary,
-                ),
-                elevation = ButtonDefaults.buttonElevation(4.dp)
-            ) {
-                Text(
-                    "Download PDF Resume",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                OutlinedButton(
+                    onClick = {
+                        val text = uiState.resume.toFormattedPlainText()
+                        clipboardManager.setText(AnnotatedString(text))
+                        Toast.makeText(
+                            context,
+                            "Copied to clipboard!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    },
+                    modifier = Modifier.weight(0.4f).height(56.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.ContentCopy,
+                        contentDescription = "Copy Plain Text",
+                        modifier = Modifier.size(14.dp)
+                    )
+//                    Spacer(Modifier.width(4.dp))
+//                    Text("Copy Text", style = MaterialTheme.typography.bodySmall)
+                }
             }
 
             Spacer(Modifier.height(8.dp))
@@ -176,16 +201,7 @@ fun PreviewScreen(
                         Text(if (uiState.isSaving) "Saving..." else "Save")
                     }
 
-                    Button(
-                        onClick = { onDownloadPDF(null) },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = md_theme_light_tertiary,
-                            contentColor = md_theme_light_onTertiary
-                        )
-                    ) {
-                        Text("Save to Práce Folder")
-                    }
+//
 
                     Button(
                         onClick = {
@@ -220,26 +236,7 @@ fun PreviewScreen(
                             Text("Import JSON", style = MaterialTheme.typography.bodySmall)
                         }
 
-                        OutlinedButton(
-                            onClick = {
-                                val text = uiState.resume.toFormattedPlainText()
-                                clipboardManager.setText(AnnotatedString(text))
-                                Toast.makeText(
-                                    context,
-                                    "Copied to clipboard!",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.ContentCopy,
-                                contentDescription = "Copy Plain Text",
-                                modifier = Modifier.size(10.dp)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text("Copy Text")
-                        }
+
                     }
 
 
