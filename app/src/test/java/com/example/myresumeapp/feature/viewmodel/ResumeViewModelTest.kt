@@ -164,8 +164,9 @@ class ResumeViewModelTest  {
 
     @Test
     fun `clearCurrentSection resets specified route section data`() {
-        viewModel.updatePersonal(firstName = "Jane Doe", email = "jane@example.com")
-        assertEquals("Jane Doe", viewModel.uiState.resume.personal.name)
+        viewModel.updatePersonal(firstName = "Jane",
+            middleName = "Doe", lastName = "Smith", email = "jane@example.com")
+        assertEquals("Jane Doe Smith", viewModel.uiState.resume.personal.name)
 
         viewModel.clearCurrentSection(Routes.PERSONAL)
         assertEquals("", viewModel.uiState.resume.personal.name)
@@ -178,7 +179,7 @@ class ResumeViewModelTest  {
         viewModel.autofillSampleData()
 
         val resume = viewModel.uiState.resume
-        assertEquals("Alex Vance", resume.personal.name)
+        assertEquals("Alex Smith Vance", resume.personal.name)
         assertEquals("alex.vance@example.com", resume.personal.email)
         assertTrue(resume.skills.isNotEmpty())
         assertTrue(resume.experience.isNotEmpty())
