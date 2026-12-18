@@ -129,7 +129,7 @@ class ResumeRepository @Inject constructor(
         val newId = UUID.randomUUID().toString()
         val newResume = ResumeData(
             id = newId,
-            personal = com.example.myresumeapp.data.model.PersonalDetails(name = title)
+            personal = com.example.myresumeapp.data.model.PersonalDetails(firstName = title)
         )
         val entity =
             ResumeEntity(id = newId, profileTitle = title, resumeJson = Gson().toJson(newResume))

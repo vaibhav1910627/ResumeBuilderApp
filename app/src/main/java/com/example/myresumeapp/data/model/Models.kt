@@ -20,7 +20,9 @@ data class Login(
 
 @Immutable
 data class PersonalDetails(
-    val name: String = "",
+    val firstName: String = "",
+    val middleName: String = "",
+    val lastName: String = "",
     val email: String = "",
     val phone: String = "",
     val country: String = "",
@@ -29,7 +31,10 @@ data class PersonalDetails(
     val photoUrl: String = "",
     val githublink: String = "",
     val linkedinlink: String = ""
-): Serializable
+): Serializable {
+    val name: String
+        get() = listOf(firstName, middleName, lastName).filter {it.isNotBlank() }.joinToString(" ")
+}
 
 
 @Immutable

@@ -294,24 +294,24 @@ fun ResumeTopAppBar(
                 Surface(
                     color = syncColor.copy(alpha = 0.15f),
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.padding(end = 4.dp)
+                    modifier = Modifier.padding(end = 8.dp)
 
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(syncColor)
-                        )
+//                        Box(
+//                            modifier = Modifier
+//                                .size(6.dp)
+//                                .clip(CircleShape)
+//                                .background(syncColor)
+//                        )
                         Text(
                             syncText,
                             style = MaterialTheme.typography.labelSmall,
-                            color = syncColor,
+//                            color = syncColor,
                             fontWeight = FontWeight.Bold
                         )
                     }

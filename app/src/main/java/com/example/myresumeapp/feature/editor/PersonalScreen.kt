@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,28 +14,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldColors
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,19 +39,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import com.example.myresumeapp.R
 import com.example.myresumeapp.components.ResumeCard
 import com.example.myresumeapp.components.ResumeTopAppBar
 import com.example.myresumeapp.data.model.UiState
-import com.google.gson.annotations.Expose
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,13 +56,15 @@ fun PersonalScreen(
     uiState: UiState,
     onNext: () -> Unit,
     onPhotoPicked: (Uri?) -> Unit,
-    onFieldChange: (name: String?, email: String?, phone: String?, country: String?, countryCode: String?, github: String?, linkedin: String?, location: String?) -> Unit
+    onFieldChange: (firstName: String?, middleName: String?, lastName: String?, email: String?, phone: String?, country: String?, countryCode: String?, github: String?, linkedin: String?, location: String?) -> Unit
 ) {
     val focusManager = LocalFocusManager.current
     fun isValidEmail(email: String): Boolean {
         return android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
     }
-    val selectedCountryInfo = allCountriesList.find { it.code == uiState.resume.personal.countryCode }
+
+    val selectedCountryInfo =
+        allCountriesList.find { it.code == uiState.resume.personal.countryCode }
     val minLength = selectedCountryInfo?.minLength ?: 7
     val maxLength = selectedCountryInfo?.maxLength ?: 15
 
@@ -80,13 +75,14 @@ fun PersonalScreen(
     }
 
     val isEmailValid = isValidEmail(uiState.resume.personal.email)
-    val isPhoneValid = uiState.resume.personal.phone.length in minLength..maxLength && uiState.resume.personal.phone.all {it.isDigit()}
+    val isPhoneValid =
+        uiState.resume.personal.phone.length in minLength..maxLength && uiState.resume.personal.phone.all { it.isDigit() }
     val isFormValid = uiState.resume.personal.name.isNotBlank() && isEmailValid && isPhoneValid
     val pickPhoto =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             onPhotoPicked(uri)
         }
-    var showLivePreview by remember {mutableStateOf(false)}
+    var showLivePreview by remember { mutableStateOf(false) }
 
     // Function to validate the URL (for GitHub and LinkedIn)
     fun isValidGitHubOrLinkedInUrl(url: String, type: String): Boolean {
@@ -117,9 +113,9 @@ fun PersonalScreen(
     Scaffold(
         topBar = {
             ResumeTopAppBar(
-                title = "Personal Details",
+                title = "",
                 onBack = {},
-                onPreviewClick = { showLivePreview = true}
+                onPreviewClick = { showLivePreview = true }
             )
 //                title = { Text("My Resume", color = textColor) },
 //                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
@@ -147,152 +143,419 @@ fun PersonalScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            item {
-                AsyncImage(
-                    model = uiState.localPhotoUri ?: R.drawable.baseline_image_24,
-                    contentDescription = "Selected Photo",
-                    modifier = Modifier
-                        .size(96.dp)
-                        .clip(CircleShape)
-                )
-            }
+//            item {
+//                AsyncImage(
+//                    model = uiState.localPhotoUri ?: R.drawable.baseline_image_24,
+//                    contentDescription = "Selected Photo",
+//                    modifier = Modifier
+//                        .size(96.dp)
+//                        .clip(CircleShape)
+//                )
+//            }
+
 
             item {
-                OutlinedTextField(
-                    value = uiState.resume.personal.name,
-                    onValueChange = { onFieldChange(it, null, null, null,null, null ,null, null) },
-                    label = { Text("Name") },
-                    keyboardOptions = KeyboardOptions( capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(
-                        onNext = { focusManager.moveFocus(FocusDirection.Next) }
-                    ),
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = textFieldColors
-                )
-            }
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TextField(
+                        value = uiState.resume.personal.firstName,
+                        onValueChange = {
+                            onFieldChange(
+                                it,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null
+                            )
+                        },
+                        label = { Text("Name") },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = TextFieldDefaults.colors(
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            focusedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(
+                                alpha = 0.8f
+                            ),
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                                alpha = 0.4f
+                            ),
+                            focusedLabelColor = MaterialTheme.colorScheme.primary,
+                            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+//                    placeholder = {Text("Name") },
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Words,
+                            imeAction = ImeAction.Next
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { focusManager.moveFocus(FocusDirection.Next) }
+                        ),
+                        modifier = Modifier.weight(1f),
+                        singleLine = true
 
+                    )
+
+                    TextField(
+                        value = uiState.resume.personal.middleName,
+                        onValueChange = {
+                            onFieldChange(
+                                null, it,
+
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null
+                            )
+                        },
+                        label = { Text("Middle Name") },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = TextFieldDefaults.colors(
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            focusedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(
+                                alpha = 0.8f
+                            ),
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                                alpha = 0.4f
+                            ),
+                            focusedLabelColor = MaterialTheme.colorScheme.primary,
+                            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+//                    placeholder = {Text("Name") },
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Words,
+                            imeAction = ImeAction.Next
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { focusManager.moveFocus(FocusDirection.Next) }
+                        ),
+                        modifier = Modifier.weight(1f),
+                        singleLine = true
+
+                    )
+
+                    TextField(
+                        value = uiState.resume.personal.lastName,
+                        onValueChange = {
+                            onFieldChange(
+                                null, null,
+                                it,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null
+                            )
+                        },
+                        label = { Text("Last Name") },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = TextFieldDefaults.colors(
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            focusedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(
+                                alpha = 0.8f
+                            ),
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                                alpha = 0.4f
+                            ),
+                            focusedLabelColor = MaterialTheme.colorScheme.primary,
+                            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+//                    placeholder = {Text("Name") },
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Words,
+                            imeAction = ImeAction.Next
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { focusManager.moveFocus(FocusDirection.Next) }
+                        ),
+                        modifier = Modifier.weight(1f),
+                        singleLine = true
+
+                    )
+                }
+            }
             // Country Autocomplete Picker
             item {
-                CountryAutocompleteField(
-                    selectedCountry = uiState.resume.personal.country,
-                    selectedCode = uiState.resume.personal.countryCode,
-                    onCountrySelected = { name, code ->
-                        onFieldChange(null, null, null, name, code, null, null, null)
-                    },
-                    textFieldColors = textFieldColors
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(modifier = Modifier.weight(0.4f)) {
+                        CountryAutocompleteField(
+                            selectedCountry = uiState.resume.personal.country,
+                            selectedCode = uiState.resume.personal.countryCode,
+                            onCountrySelected = { name, code ->
+                                onFieldChange(
+                                    null,
+                                    null,
+                                    null,
+                                    null,
+                                    null,
+                                    name,
+                                    code,
+                                    null,
+                                    null,
+                                    null
+                                )
+                            },
+                            textFieldColors = textFieldColors
+                        )
+                    }
+                    TextField(
+                        value = uiState.resume.personal.phone,
+                        onValueChange = { newValue ->
+                            if (newValue.all { it.isDigit() } && newValue.length <= maxLength) {
+                                onFieldChange(
+                                    null,
+                                    null,
+                                    null,
+                                    null,
+                                    newValue,
+                                    null,
+                                    null,
+                                    null,
+                                    null,
+                                    null
+                                )
+                            }
+                        },
+                        label = { Text("Phone") },
+                        prefix = { Text("${uiState.resume.personal.countryCode} ") },
+                        isError = uiState.resume.personal.phone.isNotBlank() && !isPhoneValid,
+                        supportingText =
+                            if (uiState.resume.personal.phone.isNotBlank() && !isPhoneValid) {
+                                {
+                                    Text(
+                                        phoneErrorText,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            } else {
+                                null
+                            },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = TextFieldDefaults.colors(
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            focusedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(
+                                alpha = 0.8f
+                            ),
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                                alpha = 0.4f
+                            ),
+                            focusedLabelColor = MaterialTheme.colorScheme.primary,
+                            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Words,
+                            imeAction = ImeAction.Next
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { focusManager.moveFocus(FocusDirection.Next) }
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
-
             item {
-                OutlinedTextField(
+                TextField(
                     value = uiState.resume.personal.email,
-                    onValueChange = { onFieldChange(null, it, null, null,null,null, null, null) },
+                    onValueChange = {
+                        onFieldChange(
+                            null,
+                            null,
+                            null,
+                            it,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                        )
+                    },
                     label = { Text("Email") },
+                    shape = RoundedCornerShape(16.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        focusedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(
+                            alpha = 0.8f
+                        ),
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                            alpha = 0.4f
+                        ),
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
                     isError = uiState.resume.personal.email.isNotBlank() && !isEmailValid,
                     supportingText = {
                         if (uiState.resume.personal.email.isNotBlank() && !isEmailValid) {
-                            Text("Please enter a valid email address (e.g. name@example.com)", color = MaterialTheme.colorScheme.error)
-                        }
-                    },
-                    keyboardOptions = KeyboardOptions( capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(
-                        onNext = { focusManager.moveFocus(FocusDirection.Next) }
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = textFieldColors
-                )
-            }
-            item {
-                OutlinedTextField(
-                    value = uiState.resume.personal.phone,
-                    onValueChange = { newValue ->
-                        if (newValue.all { it.isDigit() } && newValue.length <= maxLength) {
-                            onFieldChange(null, null, newValue, null, null, null, null, null)
-                        }
-                    },
-                    label = { Text("Phone") },
-                    prefix = {Text("${uiState.resume.personal.countryCode} ") },
-                    isError = uiState.resume.personal.phone.isNotBlank() && !isPhoneValid,
-                    supportingText = {
-                        if (uiState.resume.personal.phone.isNotBlank() && !isPhoneValid) {
                             Text(
-                               phoneErrorText,
-                                color = MaterialTheme.colorScheme.error)
+                                "Please enter a valid email address (e.g. name@example.com)",
+                                color = MaterialTheme.colorScheme.error
+                            )
                         }
                     },
-                    keyboardOptions = KeyboardOptions( capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Next),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Next
+                    ),
                     keyboardActions = KeyboardActions(
                         onNext = { focusManager.moveFocus(FocusDirection.Next) }
                     ),
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = textFieldColors
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
 
             // GitHub URL (Optional with Validation)
             item {
-                OutlinedTextField(
+                TextField(
                     value = uiState.resume.personal.githublink ?: "",
                     onValueChange = { newValue ->
-                        onFieldChange(null, null, null, null, null,newValue, null, null)
+                        onFieldChange(
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            newValue,
+                            null,
+                            null
+                        )
                     },
                     label = { Text("GitHub (Optional)") },
-                    keyboardOptions = KeyboardOptions( capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Next),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        focusedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(
+                            alpha = 0.8f
+                        ),
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                            alpha = 0.4f
+                        ),
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Next
+                    ),
                     keyboardActions = KeyboardActions(
                         onNext = { focusManager.moveFocus(FocusDirection.Next) }
                     ),
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    isError = uiState.resume.personal.githublink?.let {
-                        !isValidGitHubOrLinkedInUrl(
-                            it,
-                            "github"
-                        )
-                    } ?: false,
-                    colors = textFieldColors
+//                    isError = uiState.resume.personal.githublink?.let {
+//                        !isValidGitHubOrLinkedInUrl(
+//                            it,
+//                            "github"
+//                        )
+//                    } ?: false
                 )
             }
 
             // LinkedIn URL (Optional with Validation)
             item {
-                OutlinedTextField(
+                TextField(
                     value = uiState.resume.personal.linkedinlink ?: "",
                     onValueChange = { newValue ->
-                        onFieldChange(null, null, null, null, null, null, newValue, null)
+                        onFieldChange(
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            newValue,
+                            null
+                        )
                     },
                     label = { Text("LinkedIn (Optional)") },
-                    keyboardOptions = KeyboardOptions( capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Next),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        focusedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(
+                            alpha = 0.8f
+                        ),
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                            alpha = 0.4f
+                        ),
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Next
+                    ),
                     keyboardActions = KeyboardActions(
                         onNext = { focusManager.moveFocus(FocusDirection.Next) }
                     ),
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    isError = uiState.resume.personal.linkedinlink?.let {
-                        !isValidGitHubOrLinkedInUrl(
-                            it,
-                            "linkedin"
-                        )
-                    } ?: false,
-                    colors = textFieldColors
+//                    isError = uiState.resume.personal.linkedinlink?.let {
+//                        !isValidGitHubOrLinkedInUrl(
+//                            it,
+//                            "linkedin"
+//                        )
+//                    } ?: false
                 )
             }
 
 
             item {
-                OutlinedTextField(
+                TextField(
                     value = uiState.resume.personal.location,
-                    onValueChange = { onFieldChange(null, null, null, null, null, null , null, it) },
+                    onValueChange = {
+                        onFieldChange(
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            it
+                        )
+                    },
                     label = { Text("Location") },
-                    keyboardOptions = KeyboardOptions( capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Done),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        focusedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(
+                            alpha = 0.8f
+                        ),
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                            alpha = 0.4f
+                        ),
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Done
+                    ),
                     keyboardActions = KeyboardActions(
                         onDone = {
                             focusManager.clearFocus()
@@ -302,9 +565,7 @@ fun PersonalScreen(
                             }
                         }
                     ),
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = textFieldColors
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
 
@@ -330,9 +591,9 @@ fun PersonalScreen(
             }
         }
 
-        if(showLivePreview) {
+        if (showLivePreview) {
             ModalBottomSheet(
-                onDismissRequest = {showLivePreview = false }
+                onDismissRequest = { showLivePreview = false }
             ) {
                 Column(
                     modifier = Modifier
@@ -419,8 +680,11 @@ fun CountryAutocompleteField(
 
 
 ) {
-    var query by remember(selectedCountry, selectedCode) { mutableStateOf(if (selectedCountry.isNotEmpty()) "$selectedCountry  ($selectedCode)" else selectedCode)}
-    var expanded by remember {mutableStateOf(false)}
+    var query by remember(
+        selectedCountry,
+        selectedCode
+    ) { mutableStateOf(if (selectedCountry.isNotEmpty()) "$selectedCountry  ($selectedCode)" else selectedCode) }
+    var expanded by remember { mutableStateOf(false) }
 
     var filteredCountries = allCountriesList.filter {
         it.name.contains(query, ignoreCase = true) || it.code.contains(query, ignoreCase = true)
@@ -429,34 +693,46 @@ fun CountryAutocompleteField(
 
     ExposedDropdownMenuBox(
         expanded = expanded && filteredCountries.isNotEmpty(),
-        onExpandedChange = {expanded=it},
+        onExpandedChange = { expanded = it },
         modifier = Modifier.fillMaxWidth()
     ) {
-        OutlinedTextField(
+        TextField(
 
             value = query,
             onValueChange = {
                 query = it
                 expanded = true
             },
-            label = {Text("Country / Country Code(e.g. India or +91") },
+            label = { Text("Country") },
             modifier = Modifier
                 .fillMaxWidth()
-            .menuAnchor(),
+                .menuAnchor(),
             shape = RoundedCornerShape(16.dp),
-            colors = textFieldColors,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words,
-                imeAction = ImeAction.Next)
+            colors = TextFieldDefaults.colors(
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ),
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words,
+                imeAction = ImeAction.Next
+            )
         )
 
         ExposedDropdownMenu(
             expanded = expanded && filteredCountries.isNotEmpty(),
-            onDismissRequest = {expanded = false},
-            modifier = Modifier.background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp) )
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.background(
+                MaterialTheme.colorScheme.surface,
+                RoundedCornerShape(16.dp)
+            )
         ) {
             filteredCountries.forEach { country ->
                 DropdownMenuItem(
-                    text = { Text("${country.name} (${country.code}")},
+                    text = { Text("${country.name} (${country.code}") },
                     onClick = {
                         query = "${country.name} (${country.code})"
                         onCountrySelected(country.name, country.code)

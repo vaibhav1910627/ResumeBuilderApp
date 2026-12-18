@@ -108,7 +108,9 @@ class ResumeViewModelTest  {
     @Test
     fun `updatePersonal update personal details state correctly`() {
         viewModel.updatePersonal(
-            name = "John Doe",
+            firstName = "John",
+            middleName = " Doe",
+            lastName = "Smith",
             email = "john@example.com",
             phone = "1234567890",
             githublink = "github.com/johndoe",
@@ -162,7 +164,7 @@ class ResumeViewModelTest  {
 
     @Test
     fun `clearCurrentSection resets specified route section data`() {
-        viewModel.updatePersonal(name = "Jane Doe", email = "jane@example.com")
+        viewModel.updatePersonal(firstName = "Jane Doe", email = "jane@example.com")
         assertEquals("Jane Doe", viewModel.uiState.resume.personal.name)
 
         viewModel.clearCurrentSection(Routes.PERSONAL)
@@ -183,7 +185,7 @@ class ResumeViewModelTest  {
     }
     @Test
     fun `createNewProfile creates a profile and updates state`() = runTest {
-        val newResume = ResumeData(id = "profile_1", personal = PersonalDetails(name = "New Profile"))
+        val newResume = ResumeData(id = "profile_1", personal = PersonalDetails(firstName = "New Profile"))
         coEvery { manageProfileUseCase.createProfile("New Profile") } returns newResume
         coEvery { manageProfileUseCase.getProfileList() } returns emptyList()
 
@@ -201,7 +203,7 @@ class ResumeViewModelTest  {
 
     @Test
     fun `switchProfile updates active resume when profile exists`() = runTest {
-        val profileData = ResumeData(id = "profile_99", personal = PersonalDetails(name = "Switched Profile"))
+        val profileData = ResumeData(id = "profile_99", personal = PersonalDetails(firstName = "Switched Profile"))
         val json = Gson().toJson(profileData)
         val entity = ResumeEntity(id = "profile_99", resumeJson = json)
 

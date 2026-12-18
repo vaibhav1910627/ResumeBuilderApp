@@ -218,7 +218,35 @@ private fun HeaderSection(
             BasicTextField(
                 value = resume.personal.name,
                 onValueChange = { newName ->
-                    onUpdateResume(resume.copy(personal = resume.personal.copy(name = newName)))
+                    onUpdateResume(resume.copy(personal = resume.personal.copy(firstName = newName)))
+                },
+                textStyle = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = primaryColor,
+                    textAlign = alignment
+                ),
+//                label = { Text("Full Name") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            BasicTextField(
+                value = resume.personal.name,
+                onValueChange = { newName ->
+                    onUpdateResume(resume.copy(personal = resume.personal.copy(middleName = newName)))
+                },
+                textStyle = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = primaryColor,
+                    textAlign = alignment
+                ),
+//                label = { Text("Full Name") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            BasicTextField(
+                value = resume.personal.name,
+                onValueChange = { newName ->
+                    onUpdateResume(resume.copy(personal = resume.personal.copy(lastName = newName)))
                 },
                 textStyle = MaterialTheme.typography.titleLarge.copy(
                     fontWeight = FontWeight.Bold,

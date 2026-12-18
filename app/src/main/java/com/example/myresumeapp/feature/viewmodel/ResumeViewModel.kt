@@ -57,7 +57,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
-class ResumeViewModel @Inject constructor (
+class ResumeViewModel @Inject constructor(
     application: Application,
     private val resumeRepository: ResumeRepository,
     private val clearResumeSectionUseCase: ClearResumeSectionUseCase,
@@ -66,7 +66,7 @@ class ResumeViewModel @Inject constructor (
     private val manageProfileUseCase: ManageProfileUseCase,
     private val dispatcherProvider: DispatcherProvider = DefaultDispatcherProvider()
 
-): AndroidViewModel(application) {
+) : AndroidViewModel(application) {
     //    private val resumeRepository = ResumeRepository()
 
     companion object {
@@ -199,7 +199,9 @@ class ResumeViewModel @Inject constructor (
     }
 
     fun updatePersonal(
-        name: String? = null,
+        firstName: String? = null,
+        middleName: String? = null,
+        lastName: String? = null,
         email: String? = null,
         phone: String? = null,
         country: String? = null,
@@ -212,7 +214,9 @@ class ResumeViewModel @Inject constructor (
         internalUiState.value = internalUiState.value.copy(
             resume = currentResume.copy(
                 personal = currentResume.personal.copy(
-                    name = name ?: currentResume.personal.name,
+                    firstName = firstName ?: currentResume.personal.firstName,
+                    middleName = middleName ?: currentResume.personal.middleName,
+                    lastName = lastName ?: currentResume.personal.lastName,
                     email = email ?: currentResume.personal.email,
                     phone = phone ?: currentResume.personal.phone,
                     country = country ?: currentResume.personal.country,
@@ -803,8 +807,6 @@ class ResumeViewModel @Inject constructor (
     }
 
 
-
-
     fun loadProfiles() {
         viewModelScope.launch(dispatcherProvider.io) {
             val profiles = manageProfileUseCase.getProfileList()
@@ -885,6 +887,7 @@ class ResumeViewModel @Inject constructor (
     fun updateResume(newResume: ResumeData) {
         updateResumeState(newResume)
     }
+
     fun updateCustomSections(sections: List<CustomSection>) {
         updateResumeState(uiState.resume.copy(customSections = sections))
     }
@@ -896,19 +899,22 @@ class ResumeViewModel @Inject constructor (
     fun updateLatexSource(source: String) {
         updateResumeState(uiState.resume.copy(latexSourceCode = source))
     }
+
     fun autofillSampleData() {
         val sampleResume = ResumeData(
             id = "sample_resume",
             personal = PersonalDetails(
-            name = "Alex Vance",
-            email = "alex.vance@example.com",
-            phone = "+1 555-019-2834",
-            country = "United-States",
-            countryCode = "+1",
-            location = "San Francisco, CA",
-            githublink = "github.com/alexvance",
-            linkedinlink = "linkedin.com/in/alexvance"
-        ),
+                firstName = "Alex",
+                middleName = "Smith",
+                lastName = "Vance",
+                email = "alex.vance@example.com",
+                phone = "+1 555-019-2834",
+                country = "United-States",
+                countryCode = "+1",
+                location = "San Francisco, CA",
+                githublink = "github.com/alexvance",
+                linkedinlink = "linkedin.com/in/alexvance"
+            ),
             career = CareerObjective(
                 careerDescription = "Passionate Senior Android Developer with 4+ years of experience building scalable, offline-first mobile applications using Kotlin, Jetpack Compose, and Dagger Hilt."
             ),
@@ -922,10 +928,18 @@ class ResumeViewModel @Inject constructor (
                 )
             ),
             school10Education = com.example.myresumeapp.data.model.School10Education(
-                school10 = "St. Jude High School", board10 = "CBSE", startYear10 = "2014", endYear10 = "2016", percentage10 = "94%"
+                school10 = "St. Jude High School",
+                board10 = "CBSE",
+                startYear10 = "2014",
+                endYear10 = "2016",
+                percentage10 = "94%"
             ),
             school12Education = com.example.myresumeapp.data.model.School12Education(
-                school12 = "St. Jude Senior Academy", board12 = "CBSE", startYear12 = "2016", endYear12 = "2018", percentage12 = "92%"
+                school12 = "St. Jude Senior Academy",
+                board12 = "CBSE",
+                startYear12 = "2016",
+                endYear12 = "2018",
+                percentage12 = "92%"
             ),
             skills = listOf(
                 com.example.myresumeapp.data.model.Skills("Kotlin"),
