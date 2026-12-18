@@ -109,7 +109,7 @@ class ResumeViewModelTest  {
     fun `updatePersonal update personal details state correctly`() {
         viewModel.updatePersonal(
             firstName = "John",
-            middleName = " Doe",
+            middleName = "Doe",
             lastName = "Smith",
             email = "john@example.com",
             phone = "1234567890",
@@ -119,7 +119,7 @@ class ResumeViewModelTest  {
         )
 
         val personal = viewModel.uiState.resume.personal
-        assertEquals("John Doe", personal.name)
+        assertEquals("John Doe Smith", personal.name)
         assertEquals("john@example.com", personal.email)
         assertEquals("1234567890", personal.phone)
         assertEquals("github.com/johndoe", personal.githublink)
