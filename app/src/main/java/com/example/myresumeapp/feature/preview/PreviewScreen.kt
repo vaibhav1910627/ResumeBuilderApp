@@ -88,7 +88,8 @@ fun PreviewScreen(
     onDownloadImage: (Uri?) -> Unit,
     onImportBackup: (Uri?) -> Unit,
     onExportBackup: (Uri?) -> Unit,
-    onUpdateResumeStyle: (String) -> Unit
+    onUpdateResumeStyle: (String) -> Unit,
+    onUpdateResume: (ResumeData) -> Unit
 
 ) {
 
@@ -127,6 +128,7 @@ fun PreviewScreen(
             onDownloadImage(uri)
         }
 
+    var isCardEditing by remember { mutableStateOf(false) }
     Scaffold(
 //        topBar = {
 //            ResumeTopAppBar(
@@ -160,7 +162,12 @@ fun PreviewScreen(
             }
             //resume card
 
-            ResumeCard(resume = uiState.resume, modifier = Modifier.fillMaxWidth())
+            ResumeCard(resume = uiState.resume,
+                modifier = Modifier.fillMaxWidth(),
+                isEditing = isCardEditing,
+                onEditToggle = {isCardEditing = !isCardEditing},
+                onUpdateResume = onUpdateResume
+            )
 
 //            Spacer(Modifier.height(4.dp))
             Row(

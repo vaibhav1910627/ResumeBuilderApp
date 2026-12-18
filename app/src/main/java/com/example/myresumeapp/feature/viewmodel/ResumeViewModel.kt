@@ -882,6 +882,9 @@ class ResumeViewModel @Inject constructor (
         updateResumeState(uiState.resume.copy(resumeStyle = style))
     }
 
+    fun updateResume(newResume: ResumeData) {
+        updateResumeState(newResume)
+    }
     fun updateCustomSections(sections: List<CustomSection>) {
         updateResumeState(uiState.resume.copy(customSections = sections))
     }

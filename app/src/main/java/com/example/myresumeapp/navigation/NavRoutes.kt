@@ -544,7 +544,8 @@ fun ResumeNavHost(
                     onDownloadImage = { uri -> resumeViewModel.downloadImage(uri) },
                     onImportBackup = { uri -> resumeViewModel.importBackupJson(uri) },
                     onExportBackup = { uri -> resumeViewModel.exportBackupJson(uri) },
-                    onUpdateResumeStyle = {style -> resumeViewModel.updateResumeStyle(style)}
+                    onUpdateResumeStyle = {style -> resumeViewModel.updateResumeStyle(style)},
+                    onUpdateResume = {updated -> resumeViewModel.updateResume(updated) }
 //                        navController.navigate(Routes.PERSONAL)
 //
                 )
