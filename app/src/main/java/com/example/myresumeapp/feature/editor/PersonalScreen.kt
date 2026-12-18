@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -140,7 +141,7 @@ fun PersonalScreen(
                 .padding(16.dp)
                 .fillMaxSize()
                 .imePadding(),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 //            item {
@@ -152,7 +153,9 @@ fun PersonalScreen(
 //                        .clip(CircleShape)
 //                )
 //            }
-
+            item{
+                Text("Personal Details", style = MaterialTheme.typography.headlineMedium)
+            }
 
             item {
                 Row(
@@ -175,7 +178,7 @@ fun PersonalScreen(
                                 null
                             )
                         },
-                        label = { Text("Name") },
+                        label = { Text("First Name") },
                         shape = RoundedCornerShape(16.dp),
                         colors = TextFieldDefaults.colors(
                             focusedIndicatorColor = Color.Transparent,
@@ -318,7 +321,8 @@ fun PersonalScreen(
                     TextField(
                         value = uiState.resume.personal.phone,
                         onValueChange = { newValue ->
-                            if (newValue.all { it.isDigit() } && newValue.length <= maxLength) {
+                            val digitsOnly = newValue.filter {it.isDigit() }
+                            if (digitsOnly.length <= maxLength) {
                                 onFieldChange(
                                     null,
                                     null,
@@ -403,13 +407,16 @@ fun PersonalScreen(
                         unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
                     ),
                     isError = uiState.resume.personal.email.isNotBlank() && !isEmailValid,
-                    supportingText = {
+                    supportingText =
                         if (uiState.resume.personal.email.isNotBlank() && !isEmailValid) {
-                            Text(
-                                "Please enter a valid email address (e.g. name@example.com)",
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
+                            {
+                                Text(
+                                    "Please enter a valid email address (e.g. name@example.com)",
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        }else {
+                            null
                     },
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Words,
@@ -579,13 +586,20 @@ fun PersonalScreen(
                             uiState.resume.personal.phone.isNotBlank()
                     Button(
                         onClick = onNext,
+                        modifier = Modifier.fillMaxWidth()
+                            .height(56.dp),
+                        shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp),
                         enabled = uiState.resume.personal.name.isNotBlank() && uiState.resume.personal.email.isNotBlank()
                     ) {
-                        Text("Next")
+                        Text("Next",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }
