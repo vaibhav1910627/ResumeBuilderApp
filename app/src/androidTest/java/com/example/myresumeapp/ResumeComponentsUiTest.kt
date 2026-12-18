@@ -26,7 +26,7 @@ class ResumeComponentsUiTest {
     fun testResumeCardRendersUserData() {
         val sampleResume = ResumeData(
             personal = PersonalDetails(
-                name = "Alex Vance",
+                firstName = "Alex Vance",
                 email = "alex.vance@example.com",
                 phone = "+1 555-019-2834"
             )

@@ -20,7 +20,7 @@ class AtsScoreAnalyserTest {
     fun `analyze returns high score and Excellent grade for fully filled resume`() {
         val completeResume = ResumeData(
             personal = PersonalDetails(
-                name = "John Doe",
+                firstName = "John Doe",
                 email = "john@example.com",
                 phone = "1234567890",
                 location = "New York, NY",
@@ -74,7 +74,7 @@ class AtsScoreAnalyserTest {
     fun `analyze returns moderate score for partially filled resume`() {
         val partialResume = ResumeData(
             personal = PersonalDetails(
-                name = "Jane Doe",
+                firstName = "Jane Doe",
                 email = "jane@example.com"
             ),
             skills = listOf(Skills("Kotlin"))
