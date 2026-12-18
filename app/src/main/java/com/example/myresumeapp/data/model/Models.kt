@@ -30,7 +30,8 @@ data class PersonalDetails(
     val location: String = "",
     val photoUrl: String = "",
     val githublink: String = "",
-    val linkedinlink: String = ""
+    val linkedinlink: String = "",
+    val portfolioLink: String = ""
 ): Serializable {
     val name: String
         get() = listOf(firstName, middleName, lastName).filter {it.isNotBlank() }.joinToString(" ")

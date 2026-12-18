@@ -208,7 +208,8 @@ class ResumeViewModel @Inject constructor(
         countryCode: String? = null,
         githublink: String? = null,
         linkedlink: String? = null,
-        location: String? = null
+        portfolioLink: String? = null,
+        location: String? = null,
     ) {
         val currentResume = internalUiState.value.resume
         internalUiState.value = internalUiState.value.copy(
@@ -223,6 +224,7 @@ class ResumeViewModel @Inject constructor(
                     countryCode = countryCode ?: currentResume.personal.countryCode,
                     githublink = githublink ?: currentResume.personal.githublink,
                     linkedinlink = linkedlink ?: currentResume.personal.linkedinlink,
+                    portfolioLink = portfolioLink ?: currentResume.personal.portfolioLink,
                     location = location ?: currentResume.personal.location
                 )
             )
@@ -913,7 +915,8 @@ class ResumeViewModel @Inject constructor(
                 countryCode = "+1",
                 location = "San Francisco, CA",
                 githublink = "github.com/alexvance",
-                linkedinlink = "linkedin.com/in/alexvance"
+                linkedinlink = "linkedin.com/in/alexvance",
+                portfolioLink = "alexvance.dev"
             ),
             career = CareerObjective(
                 careerDescription = "Passionate Senior Android Developer with 4+ years of experience building scalable, offline-first mobile applications using Kotlin, Jetpack Compose, and Dagger Hilt."
