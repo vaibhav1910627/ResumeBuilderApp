@@ -910,7 +910,7 @@ class ResumeViewModel @Inject constructor(
                 middleName = "Smith",
                 lastName = "Vance",
                 email = "alex.vance@example.com",
-                phone = "+1 555-019-2834",
+                phone = "555-019-2834",
                 country = "United-States",
                 countryCode = "+1",
                 location = "San Francisco, CA",
