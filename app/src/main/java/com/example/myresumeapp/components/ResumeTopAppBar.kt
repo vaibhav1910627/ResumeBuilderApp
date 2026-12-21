@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -42,8 +43,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
+import com.example.myresumeapp.core.theme.MyResumeAppTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -376,3 +379,29 @@ fun ResumeTopAppBar(
 //            Spacer(modifier = Modifier.height(2.dp))
 //            StepProgressLine(progress = currentProgress)
 
+@Preview(showBackground = true)
+@Composable
+fun ResumeTopAppBarPreview() {
+    MyResumeAppTheme {
+        val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+        val scope = rememberCoroutineScope()
+
+        // 👈 Provide composition locals so drawer icon, ATS score, and steps render in preview
+        CompositionLocalProvider(
+            LocalDrawerState provides drawerState,
+            LocalCoroutineScope provides scope,
+            LocalAtsScore provides 90,
+            LocalCurrentStepIndex provides 0,
+            LocalStepProgress provides 0.25f
+        ) {
+            Surface(modifier = Modifier.fillMaxSize()) {
+                ResumeTopAppBar(
+                    "Personal Details",
+                    onBack = {},
+                    onPreviewClick = {},
+                    atsScore = 90
+                )
+            }
+        }
+    }
+}
