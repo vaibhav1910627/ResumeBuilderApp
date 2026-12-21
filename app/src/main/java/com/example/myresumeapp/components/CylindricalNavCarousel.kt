@@ -1,33 +1,15 @@
 package com.example.myresumeapp.components
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.VerticalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,17 +17,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -72,38 +58,54 @@ fun CylindricalNavCarousel(
     onSectionSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val safeIndex = currentIndex.coerceIn(0, editorSections.size - 1)
+    var displayedIndex by remember { mutableIntStateOf(safeIndex) }
+    val transition = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
-    val pagerState = rememberPagerState(
-        initialPage = currentIndex.coerceIn(0, editorSections.size - 1),
-        pageCount = { editorSections.size }
+
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val titleStyle = TextStyle(
+        fontSize = 15.sp,
+        fontWeight = FontWeight.Bold
     )
-    LaunchedEffect(currentIndex) {
-        if (pagerState.currentPage != currentIndex && currentIndex in editorSections.indices) {
-            pagerState.animateScrollToPage(
-                currentIndex,
-                animationSpec = tween(400, 0, easing = FastOutSlowInEasing)
-            )
+    val sectionWidths = remember(editorSections) {
+        editorSections.map { title ->
+            val textWidthPx = textMeasurer.measure(title, titleStyle).size.width
+            with(density) { textWidthPx.toDp() + 36.dp }
         }
     }
 
-    LaunchedEffect(pagerState.currentPage) {
-        if (pagerState.currentPage != currentIndex) {
-            onSectionSelected(pagerState.currentPage)
+    val settleSpring = spring<Float>(
+        dampingRatio = 0.86f,
+        stiffness = Spring.StiffnessLow
+    )
+
+    LaunchedEffect(safeIndex) {
+        if (safeIndex != displayedIndex) {
+            val direction = if (safeIndex > displayedIndex) 1f else -1f
+            transition.snapTo(0f)
+            transition.animateTo(direction, settleSpring)
+            displayedIndex = safeIndex
+            transition.snapTo(0f)
         }
     }
 
-    val currentTitle = editorSections[pagerState.currentPage.coerceIn(0, editorSections.size - 1)]
+    val progress = transition.value
+    val targetIndex = when {
+        progress > 0f -> (displayedIndex + 1).coerceAtMost(editorSections.lastIndex)
+        progress < 0f -> (displayedIndex - 1).coerceAtLeast(0)
+        else -> displayedIndex
+    }
 
-
-    val targetWidth = (currentTitle.length * 8.5f + 20).dp
-    val animatedWidth by animateDpAsState(
-        targetValue = targetWidth,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "PillWidth"
+    val currentPillWidth = lerp(
+        start = sectionWidths[displayedIndex],
+        stop = sectionWidths[targetIndex],
+        fraction = abs(progress).coerceIn(0f, 1f)
     )
+
+    val pillHeightPx = with(density) { 44.dp.toPx() }
+    val dragThresholdPx = with(density) { 36.dp.toPx() }
 
     Box(
         modifier = modifier
@@ -114,41 +116,99 @@ fun CylindricalNavCarousel(
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.primaryContainer,
-
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             border = BorderStroke(
                 width = 1.5.dp,
                 color = MaterialTheme.colorScheme.primary
-
             ),
             shadowElevation = 6.dp,
             modifier = Modifier
-                .padding(/*horizontal = 16.dp,*/ vertical = 4.dp)
-                .width(animatedWidth)
+                .padding(vertical = 4.dp)
+                .width(currentPillWidth)
+                .clip(RoundedCornerShape(24.dp))
+                .pointerInput(displayedIndex) {
+                    detectVerticalDragGestures(
+                        onDragEnd = {
+                            scope.launch {
+                                val p = transition.value
+                                when {
+                                    p > 0.28f && displayedIndex < editorSections.lastIndex -> {
+                                        val next = displayedIndex + 1
+                                        transition.animateTo(1f, settleSpring)
+                                        displayedIndex = next
+                                        transition.snapTo(0f)
+                                        onSectionSelected(next)
+                                    }
+                                    p < -0.28f && displayedIndex > 0 -> {
+                                        val prev = displayedIndex - 1
+                                        transition.animateTo(-1f, settleSpring)
+                                        displayedIndex = prev
+                                        transition.snapTo(0f)
+                                        onSectionSelected(prev)
+                                    }
+                                    else -> {
+                                        transition.animateTo(0f, settleSpring)
+                                    }
+                                }
+                            }
+                        },
+                        onDragCancel = {
+                            scope.launch {
+                                transition.animateTo(0f, settleSpring)
+                            }
+                        },
+                        onVerticalDrag = { change, dragAmount ->
+                            change.consume()
+                            scope.launch {
+                                val delta = -dragAmount / (dragThresholdPx * 2.2f)
+                                val minBound = if (displayedIndex > 0) -1f else -0.2f
+                                val maxBound = if (displayedIndex < editorSections.lastIndex) 1f else 0.2f
+                                transition.snapTo((transition.value + delta).coerceIn(minBound, maxBound))
+                            }
+                        }
+                    )
+                }
         ) {
-
-            VerticalPager(
-                state = pagerState,
-                contentPadding = PaddingValues(vertical = 8.dp),
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(44.dp),
-            ) { page ->
+                contentAlignment = Alignment.Center
+            ) {
+                val absP = abs(progress).coerceIn(0f, 1f)
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(44.dp),
-                    contentAlignment = Alignment.Center
-                ) {
+                Text(
+                    text = editorSections[displayedIndex],
+                    style = titleStyle,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.graphicsLayer {
+                        translationY = -progress * (pillHeightPx * 0.65f)
+                        alpha = 1f - (absP * 0.85f)
+                        val s = 1f - (absP * 0.16f)
+                        scaleX = s
+                        scaleY = s
+                    }
+                )
+
+                if (targetIndex != displayedIndex && absP > 0.001f) {
+                    val incomingSign = if (progress > 0f) 1f else -1f
                     Text(
-                        text = editorSections[page],
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
+                        text = editorSections[targetIndex],
+                        style = titleStyle,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.graphicsLayer {
+                            translationY = (incomingSign - progress) * (pillHeightPx * 0.65f)
+                            alpha = (absP * 1.15f).coerceIn(0f, 1f)
+                            val s = 0.84f + (absP * 0.16f)
+                            scaleX = s
+                            scaleY = s
+                        }
                     )
                 }
             }
         }
     }
-
 }
+

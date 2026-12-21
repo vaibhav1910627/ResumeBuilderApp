@@ -150,12 +150,12 @@ fun PreviewScreen(
 
     var isCardEditing by remember { mutableStateOf(false) }
     Scaffold(
-//        topBar = {
-//            ResumeTopAppBar(
-//                title = "Preview & Export",
-//                onEdit
-//            )
-//        }
+        topBar = {
+            ResumeTopAppBar(
+                title = "",
+                onEdit
+            )
+        }
     ) { paddingValues ->
         Column(
             Modifier
