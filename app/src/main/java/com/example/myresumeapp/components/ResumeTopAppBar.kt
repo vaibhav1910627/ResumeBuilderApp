@@ -259,6 +259,13 @@ fun ResumeTopAppBar(
     val drawerState = LocalDrawerState.current
     val scope = LocalCoroutineScope.current
 
+
+    val LocalOnPreviewClick = compositionLocalOf<(() -> Unit)?> {null}
+    val LocalOnClearClick = compositionLocalOf<(() -> Unit)?> {null}
+
+    val currentOnPreviewClick = onPreviewClick ?: LocalOnPreviewClick.current
+    val currentOnClearClick = onClearClick ?: LocalOnClearClick.current
+
     val currentAtsScore = atsScore ?: LocalAtsScore.current
     val currentOnAtsClick = onAtsClick ?: LocalOnAtsClick.current
     val currentProgress = LocalStepProgress.current
@@ -272,8 +279,29 @@ fun ResumeTopAppBar(
             .fillMaxWidth()
             .padding(bottom = 6.dp)
     ) {
-        CenterAlignedTopAppBar(
-            title = { Text(title) },
+        CenterAlignedTopAppBar(title = {
+            if(currentStepIndex != null && onStepsSelected != null && use3DCarousel) {
+            CylindricalNavCarousel(
+                currentIndex = currentStepIndex,
+                onSectionSelected = onStepsSelected,
+                onMenuClick = {
+                    if (drawerState != null && scope != null) {
+                        scope.launch { drawerState.open() }
+                    }
+                },
+                onPreviewClick = {
+                    currentOnPreviewClick?.invoke()
+                },
+                onClearClick = {
+                    currentOnClearClick?.invoke()
+                }
+            )
+    } else {
+
+                    Text(title)
+                }
+    },
+
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             navigationIcon = {
 
@@ -336,35 +364,32 @@ fun ResumeTopAppBar(
                     )
                 }
 
-                if (onClearClick != null) {
-                    IconButton(onClick = onClearClick) {
-                        Icon(
-                            imageVector = Icons.Outlined.RestartAlt,
-                            contentDescription = "Clear Section Data",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
+                if (!use3DCarousel || currentStepIndex == null) {
+                    if (onClearClick != null) {
+                        IconButton(onClick = onClearClick) {
+                            Icon(
+                                imageVector = Icons.Outlined.RestartAlt,
+                                contentDescription = "Clear Section Data",
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+
+                    if (onPreviewClick != null) {
+                        IconButton(onClick = onPreviewClick) {
+                            Icon(
+                                imageVector = Icons.Default.Visibility,
+                                contentDescription = "Live Preview"
+                            )
+                        }
                     }
                 }
-
-                if (onPreviewClick != null) {
-                    IconButton(onClick = onPreviewClick) {
-                        Icon(
-                            imageVector = Icons.Default.Visibility,
-                            contentDescription = "Live Preview"
-                        )
-                    }
-                }
-
             }
         )
-        if (currentStepIndex != null && onStepsSelected != null) {
+        if (!use3DCarousel && currentStepIndex != null && onStepsSelected != null) {
 //
             if (use3DCarousel) {
-                CylindricalNavCarousel(
-                    currentIndex = currentStepIndex,
-                    onSectionSelected = onStepsSelected
-                )
-            } else {
+
                     SpringStepVolumeBar(
                         currentStep = currentStepIndex,
                         totalSteps = 12,
