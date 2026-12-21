@@ -88,7 +88,7 @@ fun CylindricalNavCarousel(
         fontWeight = FontWeight.Bold
     )
 
-    val chromeWidth = (3 * 36).dp + 96.dp
+    val chromeWidth = (3 * 36).dp + 120.dp
 
     val sectionWidths = remember(editorSections) {
         editorSections.map { title ->
@@ -131,50 +131,51 @@ fun CylindricalNavCarousel(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(60.dp),
+            .height(88.dp),
         contentAlignment = Alignment.Center
     ) {
 //        val maxAllowedWidth = (maxWidth - 24.dp).coerceAtLeast(180.dp)
 //        val clampedPillWidth = interpolatedPillWidth.coerceAtMost(maxAllowedWidth)
 
         Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            border = BorderStroke(
-                width = 1.5.dp,
-                color = MaterialTheme.colorScheme.primary
-            ),
-            shadowElevation = 6.dp,
+            shape = RoundedCornerShape(56.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+//            border = BorderStroke(
+//                width = 1.dp,
+//                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+//            ),
+            shadowElevation = 8.dp,
+            tonalElevation = 3.dp,
             modifier = Modifier
                 .padding(vertical = 4.dp)
                 .width(interpolatedPillWidth)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(56.dp))
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 IconButton(
                     onClick = onMenuClick,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(44.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Menu,
                         contentDescription = "Open Navigation Drawer",
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
 
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(40.dp)
+                        .height(64.dp)
                         .padding(horizontal = 8.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .pointerInput(displayedIndex) {
                             detectVerticalDragGestures(
                                 onDragEnd = {
@@ -268,7 +269,7 @@ fun CylindricalNavCarousel(
                 ) {
                     IconButton(
                         onClick = onClearClick,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(44.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.RestartAlt,
@@ -278,7 +279,7 @@ fun CylindricalNavCarousel(
                     }
                     IconButton(
                         onClick = onPreviewClick,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(44.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Visibility,

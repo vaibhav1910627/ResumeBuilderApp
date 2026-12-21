@@ -305,14 +305,16 @@ fun ResumeTopAppBar(
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             navigationIcon = {
 
-                if (drawerState != null && scope != null) {
-                    IconButton(
-                        onClick = { scope.launch { drawerState.open() } }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Menu,
-                            contentDescription = "Open Navigation Drawer"
-                        )
+                if (!use3DCarousel || currentStepIndex == null) {
+                    if (drawerState != null && scope != null) {
+                        IconButton(
+                            onClick = { scope.launch { drawerState.open() } }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Menu,
+                                contentDescription = "Open Navigation Drawer"
+                            )
+                        }
                     }
                 }
             },
@@ -323,7 +325,7 @@ fun ResumeTopAppBar(
                 val syncText = if (isSynced) "Synced" else "Pending"
 
                 Surface(
-                    color = syncColor.copy(alpha = 0.15f),
+//                    color = syncColor.copy(alpha = 0.15f),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.padding(end = 8.dp)
 
@@ -333,18 +335,18 @@ fun ResumeTopAppBar(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-//                        Box(
-//                            modifier = Modifier
-//                                .size(6.dp)
-//                                .clip(CircleShape)
-//                                .background(syncColor)
-//                        )
-                        Text(
-                            syncText,
-                            style = MaterialTheme.typography.labelSmall,
-//                            color = syncColor,
-                            fontWeight = FontWeight.Bold
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(syncColor)
                         )
+//                        Text(
+//                            syncText,
+//                            style = MaterialTheme.typography.labelSmall,
+////                            color = syncColor,
+//                            fontWeight = FontWeight.Bold
+//                        )
                     }
                 }
 
