@@ -900,15 +900,19 @@ class ResumeViewModel @Inject constructor(
     }
 
 
+    val currentProfileIndex = mutableStateOf(0)
     fun switchProfile(id: String) {
         viewModelScope.launch(dispatcherProvider.io) {
             val resumeData = manageProfileUseCase.getProfile(id)
             if (resumeData != null) {
                 withContext(dispatcherProvider.main) {
                     internalUiState.value = internalUiState.value.copy(resume = resumeData)
+                    val idx = profilesList.value.indexOfFirst { it.first == id }
+                    if (idx != -1) {
+                        currentProfileIndex.value = idx
+                    }
                 }
             }
-
             loadProfiles()
         }
     }

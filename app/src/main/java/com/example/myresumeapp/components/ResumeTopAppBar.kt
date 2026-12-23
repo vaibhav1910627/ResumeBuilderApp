@@ -6,9 +6,11 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
+import com.example.myresumeapp.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,9 +32,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
@@ -54,12 +58,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.layout.ContentScale
 import com.example.myresumeapp.core.theme.MyResumeAppTheme
 import com.example.myresumeapp.feature.viewmodel.ResumeViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -272,6 +278,24 @@ fun SpringStepVolumeBar(
 
 }
 
+val profileAvatars = listOf(
+    R.drawable.defaultprofile,
+    R.drawable.panda,
+    R.drawable.cat,
+    R.drawable.bear,
+    R.drawable.ape,
+    R.drawable.elephant,
+    R.drawable.owl,
+    R.drawable.deer,
+    R.drawable.lion,
+    R.drawable.penguin,
+    R.drawable.fox,
+    R.drawable.snake,
+    R.drawable.frog,
+    R.drawable.beaver,
+
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ResumeTopAppBar(
@@ -298,6 +322,8 @@ fun ResumeTopAppBar(
     val currentStepIndex = LocalCurrentStepIndex.current
     val onStepsSelected = LocalOnStepSelected.current
     val use3DCarousel = LocalUse3DCarousel.current
+
+
 
 //    val LocalUse3DCarousel = compositionLocalOf<Boolean> { true }
     Column(
@@ -404,56 +430,113 @@ fun ResumeTopAppBar(
                 val onSettingsClick = LocalOnSettingsClick.current
                 val onSignOutClick = LocalOnSignOutClick.current
 
+                val activeProfileId = resumeViewModel?.uiState?.resume?.id
+                val profileScale = remember { Animatable(1f) }
                 var accumulatedDrag by remember { mutableStateOf(0f) }
+                val dragOffsetY = remember { Animatable(0f) }
+                val coroutineScope = rememberCoroutineScope()
+                var hasDragged by remember { mutableStateOf(false) }
+
+                val activeIndex = profiles.indexOfFirst { it.first == activeProfileId }.coerceAtLeast(0)
+                val activeAvatarRes = profileAvatars.getOrNull(activeIndex % profileAvatars.size) ?: R.drawable.defaultprofile
+
+
+                LaunchedEffect(activeProfileId) {
+                    profileScale.animateTo(
+                        1.25f,
+                        spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
+                    )
+                    profileScale.animateTo(
+                        1f,
+                        spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        )
+                    )
+                }
 
                 Box {
                     IconButton(
                         onClick = { showProfilePopup = true },
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(80.dp)
+                            .graphicsLayer {
+                                scaleX = profileScale.value
+                                scaleY = profileScale.value
+                                translationY = dragOffsetY.value
+                            }
                             .pointerInput(profiles, resumeViewModel?.uiState?.resume?.id) {
                                 detectVerticalDragGestures(
-                                    onDragStart = { accumulatedDrag = 0f },
+                                    onDragStart = {
+                                        accumulatedDrag = 0f
+                                        hasDragged = false
+                                    },
                                     onDragEnd = {
-
-                                        if (profiles.size > 1 && abs(accumulatedDrag) > 40f) {
-//                                            val activeProfileId = resumeViewModel?.uiState?.resume?.id
-//                                            val currentIndex =
-//                                                profiles.indexOfFirst { it.first == currentProfileId }
-//                                                    .coerceAtLeast(0)
-//                                            val nextIndex = if (accumulatedDrag > 0) {
-//                                                (currentIndex - 1 + profiles.size) % profiles.size
-//                                            } else {
-//                                                (currentIndex + 1) % profiles.size
-//                                            }
-//                                            profiles.getOrNull(nextIndex)?.first
-//                                                ?.let { id ->
-//
-//                                                    onSwitchProfile?.invoke(id)
-//                                                }
-                                            if (accumulatedDrag > 0) {
-                                                resumeViewModel?.cyclePrevProfile()
+                                        coroutineScope?.launch {
+                                            if (profiles.size > 1 && hasDragged) {
+                                                if (accumulatedDrag > 0) {
+                                                    resumeViewModel?.cyclePrevProfile()
+                                                } else {
+                                                    resumeViewModel?.cycleNextProfile()
+                                                }
                                             } else {
-                                                resumeViewModel?.cycleNextProfile()
+                                                showProfilePopup = true
                                             }
+                                            dragOffsetY.animateTo(
+                                                0f,
+                                                spring(
+                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                    stiffness = Spring.StiffnessLow
+                                                )
+                                            )
                                         }
                                         accumulatedDrag = 0f
                                     },
                                     onVerticalDrag = { change, dragAmount ->
                                         change.consume()
+                                        if (abs(dragAmount) > 0.5f) {
+                                            hasDragged = true
+                                        }
                                         accumulatedDrag += dragAmount
+                                        coroutineScope.launch {
+                                            dragOffsetY.snapTo(
+                                                (dragOffsetY.value + dragAmount * 0.5f).coerceIn(
+                                                    -60f,
+                                                    60f
+                                                )
+                                            )
+                                        }
                                     }
                                 )
-                            }
+                            },
+//                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.AccountCircle,
-                            contentDescription = "Profile & ACcount",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(28.dp)
-                        )
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+//                            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                            shadowElevation = 4.dp,
+                            modifier = Modifier.size(36.dp)
+                        ) {
+//                            Box(contentAlignment = Alignment.Center) {
+//                                Icon(
+//                                    imageVector = Icons.Default.AccountCircle,
+//                                    contentDescription = "Profile & Account",
+//                                    tint = MaterialTheme.colorScheme.primary,
+//                                    modifier = Modifier.size(40.dp)
+//                                )
+//                            }
+                            Image(
+                                painter = painterResource(id = activeAvatarRes),
+                                contentDescription = "Profile Avatar",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                     }
-
                     if (showProfilePopup) {
                         ProfilePopupCard(
                             onDismiss = { showProfilePopup = false },
@@ -569,8 +652,9 @@ fun ProfilePopupCard(
                     modifier = Modifier.heightIn(max = 200.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(profiles) { (id, name) ->
+                    itemsIndexed(profiles) {index, (id, name) ->
                         val isSelected = id == activeProfileId
+                        val avatarRes = profileAvatars[index % profileAvatars.size]
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -585,12 +669,24 @@ fun ProfilePopupCard(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Person,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
+                                Surface(
+                                    shape = CircleShape,
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = avatarRes),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+//                                Icon(
+//                                    imageVector = Icons.Default.Person,
+//                                    contentDescription = null,
+//                                    modifier = Modifier.size(20.dp),
+//                                    tint = MaterialTheme.colorScheme.primary
+//                                )
+
 
                                 Text(text = name, fontWeight = FontWeight.Medium)
 
