@@ -1,6 +1,7 @@
 package com.example.myresumeapp.components
 
 import android.annotation.SuppressLint
+import android.view.RoundedCorner
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -10,7 +11,9 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,17 +23,27 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.ExitToApp
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -46,9 +59,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.example.myresumeapp.core.theme.MyResumeAppTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 // Global CompositionLocals so any screen can access the drawer state automatically
@@ -65,6 +80,14 @@ val LocalCurrentStepIndex = compositionLocalOf<Int?> { null }
 val LocalIsSynced = compositionLocalOf<Boolean> { true }
 
 val LocalUse3DCarousel = compositionLocalOf<Boolean> { true }
+
+val LocalProfiles = compositionLocalOf<List<Pair<String, String>>> { emptyList() }
+val LocalCurrentProfileId = compositionLocalOf<String?> { null }
+val LocalOnSwitchProfile = compositionLocalOf<((String) -> Unit)?> { null }
+val LocalOnCreateProfile = compositionLocalOf<((String) -> Unit)?> { null }
+val LocalOnDeleteProfile = compositionLocalOf<((String) -> Unit)?> { null }
+val LocalOnSettingsClick = compositionLocalOf<(() -> Unit)?> { null }
+val LocalOnSignOutClick = compositionLocalOf<(() -> Unit)?> { null }
 
 @Composable
 fun StepProgressLine(
@@ -260,8 +283,8 @@ fun ResumeTopAppBar(
     val scope = LocalCoroutineScope.current
 
 
-    val LocalOnPreviewClick = compositionLocalOf<(() -> Unit)?> {null}
-    val LocalOnClearClick = compositionLocalOf<(() -> Unit)?> {null}
+    val LocalOnPreviewClick = compositionLocalOf<(() -> Unit)?> { null }
+    val LocalOnClearClick = compositionLocalOf<(() -> Unit)?> { null }
 
     val currentOnPreviewClick = onPreviewClick ?: LocalOnPreviewClick.current
     val currentOnClearClick = onClearClick ?: LocalOnClearClick.current
@@ -279,28 +302,29 @@ fun ResumeTopAppBar(
             .fillMaxWidth()
             .padding(bottom = 6.dp)
     ) {
-        CenterAlignedTopAppBar(title = {
-            if(currentStepIndex != null && onStepsSelected != null && use3DCarousel) {
-            CylindricalNavCarousel(
-                currentIndex = currentStepIndex,
-                onSectionSelected = onStepsSelected,
-                onMenuClick = {
-                    if (drawerState != null && scope != null) {
-                        scope.launch { drawerState.open() }
-                    }
-                },
-                onPreviewClick = {
-                    currentOnPreviewClick?.invoke()
-                },
-                onClearClick = {
-                    currentOnClearClick?.invoke()
-                }
-            )
-    } else {
+        CenterAlignedTopAppBar(
+            title = {
+                if (currentStepIndex != null && onStepsSelected != null && use3DCarousel) {
+                    CylindricalNavCarousel(
+                        currentIndex = currentStepIndex,
+                        onSectionSelected = onStepsSelected,
+                        onMenuClick = {
+                            if (drawerState != null && scope != null) {
+                                scope.launch { drawerState.open() }
+                            }
+                        },
+                        onPreviewClick = {
+                            currentOnPreviewClick?.invoke()
+                        },
+                        onClearClick = {
+                            currentOnClearClick?.invoke()
+                        }
+                    )
+                } else {
 
                     Text(title)
                 }
-    },
+            },
 
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             navigationIcon = {
@@ -366,6 +390,77 @@ fun ResumeTopAppBar(
                     )
                 }
 
+                var showProfilePopup by remember { mutableStateOf(false) }
+                val profiles = LocalProfiles.current
+                val currentProfileId = LocalCurrentProfileId.current
+                val onSwitchProfile = LocalOnSwitchProfile.current
+                val onCreateProfile = LocalOnCreateProfile.current
+                val onDeleteProfile = LocalOnDeleteProfile.current
+                val onSettingsClick = LocalOnSettingsClick.current
+                val onSignOutClick = LocalOnSignOutClick.current
+
+
+                Box {
+                    IconButton(
+                        onClick = { showProfilePopup = true },
+                        modifier = Modifier
+                            .size(40.dp)
+                            .pointerInput(profiles) {
+                                detectVerticalDragGestures(
+                                    onVerticalDrag = { change, dragAmount ->
+                                        change.consume()
+                                        if (profiles.size > 1 && abs(dragAmount) > 12f) {
+                                            val currentIndex =
+                                                profiles.indexOfFirst { it.first == currentProfileId }
+                                                    .coerceAtLeast(0)
+                                            val nextIndex = if (dragAmount > 0) {
+                                                (currentIndex - 1 + profiles.size) % profiles.size
+                                            } else {
+                                                (currentIndex + 1) % profiles.size
+                                            }
+                                            profiles.getOrNull(nextIndex)?.first
+                                                ?.let { id ->
+
+                                                    onSwitchProfile?.invoke(id)
+                                                }
+                                        }
+                                    }
+                                )
+                            }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.AccountCircle,
+                            contentDescription = "Profile & ACcount",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+
+                    if (showProfilePopup) {
+                        ProfilePopupCard(
+                            onDismiss = { showProfilePopup = false },
+                            profiles = profiles,
+                            onSwitchProfile = { id ->
+                                onSwitchProfile?.invoke(id)
+                                showProfilePopup = false
+                            },
+                            onCreateProfile = { title ->
+                                onCreateProfile?.invoke(title)
+                            },
+                            onDeleteProfile = { id ->
+                                onDeleteProfile?.invoke(id)
+                            },
+                            onSettingsClick = {
+                                showProfilePopup = false
+                                onSettingsClick?.invoke()
+                            },
+                            onSignOutClick = {
+                                showProfilePopup = false
+                                onSignOutClick?.invoke()
+                            }
+                        )
+                    }
+                }
                 if (!use3DCarousel || currentStepIndex == null) {
                     if (onClearClick != null) {
                         IconButton(onClick = onClearClick) {
@@ -392,19 +487,233 @@ fun ResumeTopAppBar(
 //
             if (use3DCarousel) {
 
-                    SpringStepVolumeBar(
-                        currentStep = currentStepIndex,
-                        totalSteps = 12,
-                        onStepsSelected = onStepsSelected
-                    )
-                }
+                SpringStepVolumeBar(
+                    currentStep = currentStepIndex,
+                    totalSteps = 12,
+                    onStepsSelected = onStepsSelected
+                )
             }
         }
+    }
 
-        }
+}
 
 //            Spacer(modifier = Modifier.height(2.dp))
 //            StepProgressLine(progress = currentProgress)
+
+
+@Composable
+fun ProfilePopupCard(
+    onDismiss: () -> Unit,
+    profiles: List<Pair<String, String>>,
+    onSwitchProfile: (String) -> Unit,
+    onCreateProfile: (String) -> Unit,
+    onDeleteProfile: (String) -> Unit,
+    onSettingsClick: () -> Unit,
+    onSignOutClick: () -> Unit,
+) {
+    var showAddDialog by remember { mutableStateOf(false) }
+    var newProfileTitle by remember { mutableStateOf("") }
+    var showManageMail by remember { mutableStateOf(false) }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            tonalElevation = 6.dp,
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(20.dp)
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    text = "Profiles & Account",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+
+                HorizontalDivider()
+
+                Text(
+                    text = "Switch profiles or swipe vertically on the profile icon to cycle",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                LazyColumn(
+                    modifier = Modifier.heightIn(max = 180.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(profiles) { (id, name) ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                                .clickable { onSwitchProfile(id) }
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Person,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+
+                                Text(text = name, fontWeight = FontWeight.Medium)
+
+                            }
+                            if (profiles.size > 1) {
+                                IconButton(
+                                    onClick = { onDeleteProfile(id) },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Delete,
+                                        contentDescription = "Delete Profile",
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+
+                                }
+                            }
+                        }
+
+                    }
+                }
+                OutlinedButton(
+                    onClick =  {showAddDialog = true},
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(imageVector = Icons.Outlined.Add, contentDescription = null,
+                        modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Add New Profile")
+                }
+                HorizontalDivider()
+
+                Row(modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        showManageMail = true }
+                    .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(imageVector =  Icons.Outlined.Email,
+                        contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Text("Manage Mail Account", fontWeight = FontWeight.SemiBold)
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onSettingsClick() }
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(imageVector = Icons.Outlined.Settings,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary)
+                    Text("Settings", fontWeight = FontWeight.SemiBold)
+                }
+
+                Row(modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        onSignOutClick() }
+                    .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.ExitToApp,
+                        contentDescription = null, tint = MaterialTheme.colorScheme.error
+                    )
+                    Text("Sign Out", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+    }
+
+    if (showAddDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = { Text("Create New Profile") },
+            text = {
+                OutlinedTextField(
+                    value = newProfileTitle,
+                    onValueChange = { newProfileTitle = it },
+                    label = { Text("Profile Name") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (newProfileTitle.isNotBlank()) {
+                            onCreateProfile(newProfileTitle)
+                            newProfileTitle = ""
+                            showAddDialog = false
+                        }
+                    }
+                ) {
+                    Text("Create")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showManageMail) {
+        AlertDialog(
+            onDismissRequest = { showManageMail = false },
+            title = { Text("Manage Mail Account") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Securely linked to email account.")
+                    TextButton(
+                        onClick = {
+                            showManageMail = false
+                            onSignOutClick()
+                        }
+                    ) {
+                        Text("Sign Out from Mail Account", color = MaterialTheme.colorScheme.error)
+                    }
+                    TextButton(
+                        onClick = {
+                            showManageMail = false
+                            onSignOutClick()
+                        }
+                    ) {
+                        Text("Delete Account", color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showManageMail = false }) {
+                    Text("Close")
+                }
+            }
+        )
+    }
+}
 
 @Preview(showBackground = true)
 @Composable

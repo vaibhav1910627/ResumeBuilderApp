@@ -112,6 +112,7 @@ class ResumeViewModel @Inject constructor(
         )
 
     val profilesList = mutableStateOf<List<Pair<String, String>>>(emptyList())
+    val currentProfileId = mutableStateOf<String?>(null)
 
     init {
         loadProfiles()
@@ -141,6 +142,19 @@ class ResumeViewModel @Inject constructor(
         internalUiState.value = internalUiState.value.copy(localPhotoUri = uri)
 
     }
+
+//    fun switchProfile(id: String) {
+//        viewModelScope.launch(dispatcherProvider.io) {
+//            val resumeData = manageProfileUseCase.getProfile(id)
+//            if (resumeData != null) {
+//                withContext(dispatcherProvider.main) {
+//                    internalUiState.value = internalUiState.value.copy(resume = resumeData)
+//                    currentProfileId.value = id
+//                }
+//            }
+//            loadProfiles()
+//        }
+//    }
 
     fun signUp(email: String, password: String, onSuccess: () -> Unit, onError: (String) -> Unit) {
         viewModelScope.launch {
@@ -814,6 +828,10 @@ class ResumeViewModel @Inject constructor(
             val profiles = manageProfileUseCase.getProfileList()
             withContext(dispatcherProvider.main) {
                 profilesList.value = profiles
+
+                if (currentProfileId.value == null && profiles.isNotEmpty()) {
+                    currentProfileId.value = profiles.first().first
+                }
             }
         }
     }
@@ -823,6 +841,7 @@ class ResumeViewModel @Inject constructor(
             val newResume = manageProfileUseCase.createProfile(title)
             withContext(dispatcherProvider.main) {
                 internalUiState.value = internalUiState.value.copy(resume = newResume)
+                currentProfileId.value = newResume.id
                 loadProfiles()
                 onCreated()
             }

@@ -100,6 +100,13 @@ import com.google.firebase.auth.auth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.IconButton
+import com.example.myresumeapp.components.LocalCurrentProfileId
+import com.example.myresumeapp.components.LocalOnCreateProfile
+import com.example.myresumeapp.components.LocalOnDeleteProfile
+import com.example.myresumeapp.components.LocalOnSettingsClick
+import com.example.myresumeapp.components.LocalOnSignOutClick
+import com.example.myresumeapp.components.LocalOnSwitchProfile
+import com.example.myresumeapp.components.LocalProfiles
 import com.example.myresumeapp.components.LocalUse3DCarousel
 import com.example.myresumeapp.feature.editor.CustomSectionScreen
 import com.example.myresumeapp.feature.latex.BuildModeSelectionScreen
@@ -171,13 +178,13 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
 
     var use3DCarousel by remember { mutableStateOf(true) }
     var saveToRezumeFolder by remember { mutableStateOf(true) }
-    var enableHaptics by remember {mutableStateOf(true) }
+    var enableHaptics by remember { mutableStateOf(true) }
 
     profileToDelete?.let { (id, title) ->
         AlertDialog(
-            onDismissRequest =  {profileToDelete = null },
+            onDismissRequest = { profileToDelete = null },
             title = { Text("Delete Resume Profile") },
-            text = { Text("Are you sure you want to delete '$title'?")},
+            text = { Text("Are you sure you want to delete '$title'?") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -185,12 +192,16 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                         profileToDelete = null
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Delete",
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Bold
+                    )
 
                 }
             },
             dismissButton = {
-                TextButton(onClick = {profileToDelete = null}) {
+                TextButton(onClick = { profileToDelete = null }) {
                     Text("Cancel")
                 }
             }
@@ -225,69 +236,81 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             atsResult = atsResult,
             resumeViewModel = resumeViewModel,
             navController = navController,
-            onShowAtSheet =  { showAtsSheet = true},
-            onDeleteProfile = {profileToDelete = it }
+            onShowAtSheet = { showAtsSheet = true },
+            onDeleteProfile = { profileToDelete = it }
         )
     }
 
 
-
     val rawStepIndex = editorRoutes.indexOf(currentRoute)
     val currentStepIndex = if (rawStepIndex != -1) rawStepIndex else null
-    val currentProgress = if (currentStepIndex != null) (currentStepIndex + 1).toFloat() / editorRoutes.size else 0f
+    val currentProgress =
+        if (currentStepIndex != null) (currentStepIndex + 1).toFloat() / editorRoutes.size else 0f
     val isSynced by resumeViewModel.isSynced.collectAsState(initial = true)
 //    if (showDrawer) {
-        CompositionLocalProvider(
-            LocalDrawerState provides drawerState,
-            LocalCoroutineScope provides scope,
-            LocalAtsScore provides atsResult.overallScore,
-            LocalOnAtsClick provides { showAtsSheet = true },
-            LocalIsSynced provides isSynced,
-            LocalStepProgress provides currentProgress,
-            LocalUse3DCarousel provides use3DCarousel,
-            LocalCurrentStepIndex provides currentStepIndex,
-            LocalOnStepSelected provides { targetIndex ->
-                val targetRoute = editorRoutes.getOrNull(targetIndex)
-                if (targetRoute != null && targetRoute != currentRoute) {
-                    navController.navigate(targetRoute) {
-                        popUpTo(Routes.PERSONAL) { inclusive = false }
-                        launchSingleTop = true
-                    }
+    CompositionLocalProvider(
+        LocalDrawerState provides drawerState,
+        LocalCoroutineScope provides scope,
+        LocalAtsScore provides atsResult.overallScore,
+        LocalOnAtsClick provides { showAtsSheet = true },
+        LocalIsSynced provides isSynced,
+        LocalStepProgress provides currentProgress,
+        LocalUse3DCarousel provides use3DCarousel,
+        LocalCurrentStepIndex provides currentStepIndex,
+        LocalOnStepSelected provides { targetIndex ->
+            val targetRoute = editorRoutes.getOrNull(targetIndex)
+            if (targetRoute != null && targetRoute != currentRoute) {
+                navController.navigate(targetRoute) {
+                    popUpTo(Routes.PERSONAL) { inclusive = false }
+                    launchSingleTop = true
                 }
             }
-        ) {
-            if (showDrawer) {
-                ModalNavigationDrawer(
-                    drawerState = drawerState,
-                    drawerContent = drawerContent
-                ) {
-                    ResumeNavHost(
-                        navController = navController,
-                        resumeViewModel = resumeViewModel,
-                        use3DCarousel = use3DCarousel,
-                        on3DCarouselChange = {use3DCarousel = it},
-                        saveToRezumeFolder = saveToRezumeFolder,
-                        onSaveToRezumeFolderChange = { saveToRezumeFolder = it },
-                        enableHaptics = enableHaptics,
-                        onEnableHapticsChange = { enableHaptics = it }
-                    )
-                }
+        },
 
-            } else {
+        LocalProfiles provides resumeViewModel.profilesList.value,
+        LocalCurrentProfileId provides resumeViewModel.currentProfileId.value,
+        LocalOnSwitchProfile provides { id -> resumeViewModel.switchProfile(id) },
+        LocalOnCreateProfile provides { title -> resumeViewModel.createNewProfile(title) {} },
+        LocalOnDeleteProfile provides { id -> resumeViewModel.deleteProfile(id) },
+        LocalOnSettingsClick provides { navController.navigate(Routes.SETTINGS) },
+        LocalOnSignOutClick provides {
+            navController.navigate(Routes.LOGIN) {
+                popUpTo(0) { inclusive = true }
+            }
+        }
+    ) {
+        if (showDrawer) {
+            ModalNavigationDrawer(
+                drawerState = drawerState,
+                drawerContent = drawerContent
+            ) {
                 ResumeNavHost(
                     navController = navController,
                     resumeViewModel = resumeViewModel,
                     use3DCarousel = use3DCarousel,
-                    on3DCarouselChange = {use3DCarousel = it},
+                    on3DCarouselChange = { use3DCarousel = it },
                     saveToRezumeFolder = saveToRezumeFolder,
                     onSaveToRezumeFolderChange = { saveToRezumeFolder = it },
                     enableHaptics = enableHaptics,
                     onEnableHapticsChange = { enableHaptics = it }
                 )
-
             }
+
+        } else {
+            ResumeNavHost(
+                navController = navController,
+                resumeViewModel = resumeViewModel,
+                use3DCarousel = use3DCarousel,
+                on3DCarouselChange = { use3DCarousel = it },
+                saveToRezumeFolder = saveToRezumeFolder,
+                onSaveToRezumeFolderChange = { saveToRezumeFolder = it },
+                enableHaptics = enableHaptics,
+                onEnableHapticsChange = { enableHaptics = it }
+            )
+
         }
     }
+}
 
 @Composable
 fun ResumeNavHost(
@@ -356,8 +379,8 @@ fun ResumeNavHost(
             composable(Routes.LATEX_EDITOR) {
                 LateXEditorScreen(
                     uiState = resumeViewModel.uiState,
-                    onBack = { navController.popBackStack()},
-                    onUpdateLatexSource = {source -> resumeViewModel.updateLatexSource(source) }
+                    onBack = { navController.popBackStack() },
+                    onUpdateLatexSource = { source -> resumeViewModel.updateLatexSource(source) }
                 )
             }
             composable(Routes.SIGNUP) {
@@ -519,9 +542,9 @@ fun ResumeNavHost(
             composable(Routes.CUSTOM_SECTION) {
                 CustomSectionScreen(
                     uiState = resumeViewModel.uiState,
-                    onPrev = {navController.popBackStack() },
-                    onNext = {navController.navigate(Routes.PREVIEW) },
-                    onUpdateSections = {sections -> resumeViewModel.updateCustomSections(sections)}
+                    onPrev = { navController.popBackStack() },
+                    onNext = { navController.navigate(Routes.PREVIEW) },
+                    onUpdateSections = { sections -> resumeViewModel.updateCustomSections(sections) }
                 )
             }
 
@@ -544,8 +567,8 @@ fun ResumeNavHost(
                     onDownloadImage = { uri -> resumeViewModel.downloadImage(uri) },
                     onImportBackup = { uri -> resumeViewModel.importBackupJson(uri) },
                     onExportBackup = { uri -> resumeViewModel.exportBackupJson(uri) },
-                    onUpdateResumeStyle = {style -> resumeViewModel.updateResumeStyle(style)},
-                    onUpdateResume = {updated -> resumeViewModel.updateResume(updated) }
+                    onUpdateResumeStyle = { style -> resumeViewModel.updateResumeStyle(style) },
+                    onUpdateResume = { updated -> resumeViewModel.updateResume(updated) }
 //                        navController.navigate(Routes.PERSONAL)
 //
                 )
