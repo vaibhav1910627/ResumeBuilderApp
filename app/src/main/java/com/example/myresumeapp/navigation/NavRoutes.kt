@@ -107,6 +107,7 @@ import com.example.myresumeapp.components.LocalOnSettingsClick
 import com.example.myresumeapp.components.LocalOnSignOutClick
 import com.example.myresumeapp.components.LocalOnSwitchProfile
 import com.example.myresumeapp.components.LocalProfiles
+import com.example.myresumeapp.components.LocalResumeViewModel
 import com.example.myresumeapp.components.LocalUse3DCarousel
 import com.example.myresumeapp.feature.editor.CustomSectionScreen
 import com.example.myresumeapp.feature.latex.BuildModeSelectionScreen
@@ -246,6 +247,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
     val currentStepIndex = if (rawStepIndex != -1) rawStepIndex else null
     val currentProgress =
         if (currentStepIndex != null) (currentStepIndex + 1).toFloat() / editorRoutes.size else 0f
+    val profiles = resumeViewModel.profilesList.value
+    val currentProfileId = resumeViewModel.currentProfileId.value
     val isSynced by resumeViewModel.isSynced.collectAsState(initial = true)
 //    if (showDrawer) {
     CompositionLocalProvider(
@@ -267,8 +270,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             }
         },
 
-        LocalProfiles provides resumeViewModel.profilesList.value,
-        LocalCurrentProfileId provides resumeViewModel.currentProfileId.value,
+        LocalProfiles provides profiles,
+        LocalCurrentProfileId provides currentProfileId,
         LocalOnSwitchProfile provides { id -> resumeViewModel.switchProfile(id) },
         LocalOnCreateProfile provides { title -> resumeViewModel.createNewProfile(title) {} },
         LocalOnDeleteProfile provides { id -> resumeViewModel.deleteProfile(id) },
@@ -277,7 +280,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             navController.navigate(Routes.LOGIN) {
                 popUpTo(0) { inclusive = true }
             }
-        }
+        },
+        LocalResumeViewModel provides resumeViewModel
     ) {
         if (showDrawer) {
             ModalNavigationDrawer(

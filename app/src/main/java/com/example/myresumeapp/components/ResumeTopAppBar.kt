@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.myresumeapp.core.theme.MyResumeAppTheme
+import com.example.myresumeapp.feature.viewmodel.ResumeViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -88,6 +89,8 @@ val LocalOnCreateProfile = compositionLocalOf<((String) -> Unit)?> { null }
 val LocalOnDeleteProfile = compositionLocalOf<((String) -> Unit)?> { null }
 val LocalOnSettingsClick = compositionLocalOf<(() -> Unit)?> { null }
 val LocalOnSignOutClick = compositionLocalOf<(() -> Unit)?> { null }
+
+val LocalResumeViewModel = compositionLocalOf<ResumeViewModel?> { null }
 
 @Composable
 fun StepProgressLine(
@@ -391,7 +394,9 @@ fun ResumeTopAppBar(
                 }
 
                 var showProfilePopup by remember { mutableStateOf(false) }
-                val profiles = LocalProfiles.current
+                val resumeViewModel = LocalResumeViewModel.current
+
+                val profiles = resumeViewModel?.profilesList?.value ?: emptyList()
                 val currentProfileId = LocalCurrentProfileId.current
                 val onSwitchProfile = LocalOnSwitchProfile.current
                 val onCreateProfile = LocalOnCreateProfile.current
@@ -399,31 +404,44 @@ fun ResumeTopAppBar(
                 val onSettingsClick = LocalOnSettingsClick.current
                 val onSignOutClick = LocalOnSignOutClick.current
 
+                var accumulatedDrag by remember { mutableStateOf(0f) }
 
                 Box {
                     IconButton(
                         onClick = { showProfilePopup = true },
                         modifier = Modifier
                             .size(40.dp)
-                            .pointerInput(profiles) {
+                            .pointerInput(profiles, resumeViewModel?.uiState?.resume?.id) {
                                 detectVerticalDragGestures(
+                                    onDragStart = { accumulatedDrag = 0f },
+                                    onDragEnd = {
+
+                                        if (profiles.size > 1 && abs(accumulatedDrag) > 40f) {
+//                                            val activeProfileId = resumeViewModel?.uiState?.resume?.id
+//                                            val currentIndex =
+//                                                profiles.indexOfFirst { it.first == currentProfileId }
+//                                                    .coerceAtLeast(0)
+//                                            val nextIndex = if (accumulatedDrag > 0) {
+//                                                (currentIndex - 1 + profiles.size) % profiles.size
+//                                            } else {
+//                                                (currentIndex + 1) % profiles.size
+//                                            }
+//                                            profiles.getOrNull(nextIndex)?.first
+//                                                ?.let { id ->
+//
+//                                                    onSwitchProfile?.invoke(id)
+//                                                }
+                                            if (accumulatedDrag > 0) {
+                                                resumeViewModel?.cyclePrevProfile()
+                                            } else {
+                                                resumeViewModel?.cycleNextProfile()
+                                            }
+                                        }
+                                        accumulatedDrag = 0f
+                                    },
                                     onVerticalDrag = { change, dragAmount ->
                                         change.consume()
-                                        if (profiles.size > 1 && abs(dragAmount) > 12f) {
-                                            val currentIndex =
-                                                profiles.indexOfFirst { it.first == currentProfileId }
-                                                    .coerceAtLeast(0)
-                                            val nextIndex = if (dragAmount > 0) {
-                                                (currentIndex - 1 + profiles.size) % profiles.size
-                                            } else {
-                                                (currentIndex + 1) % profiles.size
-                                            }
-                                            profiles.getOrNull(nextIndex)?.first
-                                                ?.let { id ->
-
-                                                    onSwitchProfile?.invoke(id)
-                                                }
-                                        }
+                                        accumulatedDrag += dragAmount
                                     }
                                 )
                             }
@@ -515,6 +533,8 @@ fun ProfilePopupCard(
     var showAddDialog by remember { mutableStateOf(false) }
     var newProfileTitle by remember { mutableStateOf("") }
     var showManageMail by remember { mutableStateOf(false) }
+    val resumeViewModel = LocalResumeViewModel.current
+    val activeProfileId = resumeViewModel?.uiState?.resume?.id
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -546,17 +566,18 @@ fun ProfilePopupCard(
                 )
 
                 LazyColumn(
-                    modifier = Modifier.heightIn(max = 180.dp),
+                    modifier = Modifier.heightIn(max = 200.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(profiles) { (id, name) ->
+                        val isSelected = id == activeProfileId
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                                 .clickable { onSwitchProfile(id) }
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                                .padding(horizontal = 12.dp, vertical = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -593,26 +614,32 @@ fun ProfilePopupCard(
                     }
                 }
                 OutlinedButton(
-                    onClick =  {showAddDialog = true},
+                    onClick = { showAddDialog = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(imageVector = Icons.Outlined.Add, contentDescription = null,
-                        modifier = Modifier.size(18.dp))
+                    Icon(
+                        imageVector = Icons.Outlined.Add, contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Add New Profile")
                 }
                 HorizontalDivider()
 
-                Row(modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        showManageMail = true }
-                    .padding(vertical = 8.dp),
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            showManageMail = true
+                        }
+                        .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Icon(imageVector =  Icons.Outlined.Email,
-                        contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(
+                        imageVector = Icons.Outlined.Email,
+                        contentDescription = null, tint = MaterialTheme.colorScheme.primary
+                    )
                     Text("Manage Mail Account", fontWeight = FontWeight.SemiBold)
                 }
 
@@ -624,17 +651,21 @@ fun ProfilePopupCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Icon(imageVector = Icons.Outlined.Settings,
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary)
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                     Text("Settings", fontWeight = FontWeight.SemiBold)
                 }
 
-                Row(modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        onSignOutClick() }
-                    .padding(vertical = 8.dp),
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onSignOutClick()
+                        }
+                        .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -642,7 +673,11 @@ fun ProfilePopupCard(
                         imageVector = Icons.Outlined.ExitToApp,
                         contentDescription = null, tint = MaterialTheme.colorScheme.error
                     )
-                    Text("Sign Out", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error)
+                    Text(
+                        "Sign Out",
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             }
         }

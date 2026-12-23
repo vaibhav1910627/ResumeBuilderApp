@@ -455,6 +455,24 @@ class ResumeViewModel @Inject constructor(
         )
     }
 
+    fun cycleNextProfile() {
+        val profiles = profilesList.value
+        if (profiles.size <= 1) return
+        val currentId = internalUiState.value.resume.id
+        val currentIndex = profiles.indexOfFirst { it.first == currentId }.coerceAtLeast(0)
+        val nextIndex = (currentIndex + 1) % profiles.size
+        profiles.getOrNull(nextIndex)?.first?.let { switchProfile(it) }
+    }
+
+    fun cyclePrevProfile() {
+        val profiles = profilesList.value
+        if (profiles.size <= 1) return
+        val currentId = internalUiState.value.resume.id
+        val currentIndex = profiles.indexOfFirst { it.first == currentId }.coerceAtLeast(0)
+        val prevIndex = (currentIndex - 1 + profiles.size) % profiles.size
+        profiles.getOrNull(prevIndex)?.first?.let { switchProfile(it) }
+    }
+
 
     fun deleteProfile(id: String) {
         viewModelScope.launch(dispatcherProvider.io) {
