@@ -951,7 +951,7 @@ class ResumeViewModel @Inject constructor(
                 middleName = "Smith",
                 lastName = "Vance",
                 email = "alex.vance@example.com",
-                phone = "555-019-2834",
+                phone = "5550192834",
                 country = "United-States",
                 countryCode = "+1",
                 location = "San Francisco, CA",

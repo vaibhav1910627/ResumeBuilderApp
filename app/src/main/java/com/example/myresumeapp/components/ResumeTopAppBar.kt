@@ -323,6 +323,8 @@ fun ResumeTopAppBar(
     val onStepsSelected = LocalOnStepSelected.current
     val use3DCarousel = LocalUse3DCarousel.current
 
+    val resumeViewModel = LocalResumeViewModel.current
+
 
 
 //    val LocalUse3DCarousel = compositionLocalOf<Boolean> { true }
@@ -337,6 +339,7 @@ fun ResumeTopAppBar(
                     CylindricalNavCarousel(
                         currentIndex = currentStepIndex,
                         onSectionSelected = onStepsSelected,
+                        onAutofillClick = {resumeViewModel?.autofillSampleData()},
                         onMenuClick = {
                             if (drawerState != null && scope != null) {
                                 scope.launch { drawerState.open() }
@@ -383,24 +386,24 @@ fun ResumeTopAppBar(
                     modifier = Modifier.padding(end = 8.dp)
 
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(syncColor)
-                        )
+//                    Row(
+//                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+//                        verticalAlignment = Alignment.CenterVertically,
+//                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+//                    ) {
+//                        Box(
+//                            modifier = Modifier
+//                                .size(6.dp)
+//                                .clip(CircleShape)
+//                                .background(syncColor)
+//                        )
 //                        Text(
 //                            syncText,
 //                            style = MaterialTheme.typography.labelSmall,
 ////                            color = syncColor,
 //                            fontWeight = FontWeight.Bold
 //                        )
-                    }
+//                    }
                 }
 
                 if (currentAtsScore != null && currentOnAtsClick != null) {

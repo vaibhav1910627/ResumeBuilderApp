@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.outlined.RestartAlt
@@ -72,6 +73,7 @@ fun CylindricalNavCarousel(
     onMenuClick: () -> Unit = {},
     onPreviewClick: () -> Unit = {},
     onClearClick: () -> Unit = {},
+    onAutofillClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
 
@@ -88,7 +90,7 @@ fun CylindricalNavCarousel(
         fontWeight = FontWeight.Bold
     )
 
-    val chromeWidth = (3 * 36).dp + 120.dp
+    val chromeWidth = (3 * 36).dp + 176.dp
 
     val sectionWidths = remember(editorSections) {
         editorSections.map { title ->
@@ -159,6 +161,18 @@ fun CylindricalNavCarousel(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                IconButton(
+                    onClick =  onAutofillClick ,
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AutoAwesome,
+                        contentDescription = "Autofill Sample Data",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+
                 IconButton(
                     onClick = onMenuClick,
                     modifier = Modifier.size(44.dp)

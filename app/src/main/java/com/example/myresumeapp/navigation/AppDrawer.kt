@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerState
@@ -84,7 +85,11 @@ fun AppDrawerContent(
     onShowAtSheet: () -> Unit,
     onDeleteProfile: (Pair<String, String>) -> Unit
 ) {
-    ModalDrawerSheet {
+    ModalDrawerSheet(
+        drawerContainerColor =
+            MaterialTheme.colorScheme.surface, // Change to your preferred color (e.g., surface, primaryContainer, etc.)
+        drawerContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -96,7 +101,8 @@ fun AppDrawerContent(
             Text(
                 "Práce",
                 modifier = androidx.compose.ui.Modifier.padding(horizontal = 16.dp),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
             )
             Spacer(modifier = androidx.compose.ui.Modifier.height(12.dp))
             HorizontalDivider()
@@ -107,13 +113,17 @@ fun AppDrawerContent(
                     scope.launch { drawerState.close() }
                     onShowAtSheet()
                 },
-                colors = CardDefaults.cardColors(containerColor = md_theme_light_surfaceContainer),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
 
 //                        .background(md_theme_light_surfaceContainer,
 //                            shape = RoundedCornerShape(16.dp))
@@ -123,7 +133,8 @@ fun AppDrawerContent(
                 ) {
 //                    Row(modifier = Modifier.background(md_theme_dark_onSecondaryContainer, shape = RoundedCornerShape(16.dp))
 //                        .padding(16.dp)) {
-                    Column(modifier = Modifier) {
+                    Column(modifier = Modifier,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("ATS Completeness", style = MaterialTheme.typography.labelMedium)
                         Text(
                             "${atsResult.overallScore}% • ${atsResult.grade}",
@@ -141,10 +152,15 @@ fun AppDrawerContent(
                             scope.launch { drawerState.close() }
                             resumeViewModel.autofillSampleData()
                         },
+                        colors = ButtonDefaults.textButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = 16.dp)
-                            .background(md_theme_dark_onSecondaryContainer,
+                            .background(
+                                MaterialTheme.colorScheme.primary,
                                 shape = RoundedCornerShape(16.dp)
                             )
                             .padding(horizontal = 16.dp, vertical = 12.dp)
@@ -172,7 +188,7 @@ fun AppDrawerContent(
                 Triple("Languages", Routes.LANGUAGE, Default.Info),
                 Triple("Custom Section", Routes.CUSTOM_SECTION, Default.DashboardCustomize),
                 Triple("Preview & Export", Routes.PREVIEW, Default.Share),
-                Triple("Settings", Routes.SETTINGS, Icons.Outlined.Settings)
+//                Triple("Settings", Routes.SETTINGS, Icons.Outlined.Settings)
             )
 
             navItems.forEach { (title, route, icon) ->
@@ -202,101 +218,6 @@ fun AppDrawerContent(
             Spacer(modifier = Modifier.height(16.dp))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                "Resume Profiles",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-            )
-
-            resumeViewModel.profilesList.value.forEach { (id, title) ->
-                val isSelected = resumeViewModel.uiState.resume.id == id
-                NavigationDrawerItem(
-                    icon = { Icon(Icons.Default.Person, contentDescription = null) },
-                    label = { Text(title, maxLines = 1) },
-                    badge = {
-                        IconButton(
-                            onClick = {
-                                onDeleteProfile(id to title)
-                            },
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.DeleteOutline,
-                                contentDescription = "Delete Profile",
-                                tint = MaterialTheme.colorScheme.error
-                            )
-                        }
-                    },
-                    selected = resumeViewModel.uiState.resume.id == id,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        resumeViewModel.switchProfile(id)
-                    },
-                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-            HorizontalDivider()
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (!resumeViewModel.isGuestMode) {
-                NavigationDrawerItem(
-                    icon = {
-                        Icon(
-                            Icons.Default.ExitToApp,
-                            contentDescription = "Sign Out"
-                        )
-                    },
-                    label = {
-                        Text(
-                            "Sign Out",
-                            color = MaterialTheme.colorScheme.error,
-                            fontWeight = FontWeight.Bold
-                        )
-                    },
-                    selected = false,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-
-                        com.google.firebase.Firebase.auth.signOut()
-                        navController.navigate(Routes.SIGNUP) {
-                            popUpTo(0) { inclusive = true }
-                        }
-                    },
-                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                )
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-
-            TextButton(
-                onClick = {
-                    scope.launch { drawerState.close() }
-                    resumeViewModel.createNewProfile("New Resume Profile") {
-                        navController.navigate(Routes.PERSONAL) {
-                            popUpTo(Routes.PERSONAL) {
-                                inclusive = false
-                            }
-                            launchSingleTop = true
-                        }
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Create New Profile", fontWeight = FontWeight.Bold)
-            }
-
-
         }
     }
 }
