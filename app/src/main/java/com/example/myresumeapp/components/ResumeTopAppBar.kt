@@ -72,7 +72,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
-
+import androidx.compose.ui.platform.LocalFocusManager
 // Global CompositionLocals so any screen can access the drawer state automatically
 val LocalDrawerState = compositionLocalOf<DrawerState?> { null }
 val LocalCoroutineScope = compositionLocalOf<CoroutineScope?> { null }
@@ -323,6 +323,7 @@ fun ResumeTopAppBar(
     val onStepsSelected = LocalOnStepSelected.current
     val use3DCarousel = LocalUse3DCarousel.current
 
+    val focusManager = LocalFocusManager.current
     val resumeViewModel = LocalResumeViewModel.current
 
 
@@ -338,7 +339,10 @@ fun ResumeTopAppBar(
                 if (currentStepIndex != null && onStepsSelected != null && use3DCarousel) {
                     CylindricalNavCarousel(
                         currentIndex = currentStepIndex,
-                        onSectionSelected = onStepsSelected,
+                        onSectionSelected = { targetIndex ->
+                            focusManager.clearFocus()
+                            onStepsSelected(targetIndex)
+                        },
                         onAutofillClick = {resumeViewModel?.autofillSampleData()},
                         onMenuClick = {
                             if (drawerState != null && scope != null) {
