@@ -9,9 +9,9 @@ import javax.inject.Inject
 class ManageProfileUseCase @Inject constructor(
     private val repository: ResumeRepository
 ) {
-    suspend fun getProfileList(): List<Pair<String, String>> {
+    suspend fun getProfileList(): List<Triple<String, String, Long>> {
         return repository.getAllProfiles().map { (id, resume) ->
-            id to (resume.personal.name.ifBlank { "Untitled Resume" })
+            Triple(id, resume.personal.name.ifBlank { "Untitled Resume" }, resume.updatedAt)
         }
     }
 

@@ -202,7 +202,11 @@ data class ResumeData(
         \textbf{Name:} John Doe \\
         \textbf{Email:} john@example.com
         \end{document}
-    """.trimIndent()
+    """.trimIndent(),
+
+    @get:PropertyName("18_updatedAt")
+    @SerializedName("18_updatedAt")
+    val updatedAt: Long = System.currentTimeMillis()
 
 ): Serializable
 
@@ -228,3 +232,20 @@ data class CustomSection(
     val sectionTitle: String = "",
     val fields: List<CustomField> = listOf(CustomField())
 ): Serializable
+
+fun formatRelativeTime(timeStamp: Long): String {
+    if (timeStamp <= 0L) return "Edited recently"
+    val diff = System.currentTimeMillis() - timeStamp
+    val seconds = diff/1000
+    val minutes = seconds/60
+    val hours = minutes/60
+    val days = hours / 24
+
+    return when {
+        seconds < 30 -> "Edited just now"
+        minutes < 1 -> "Edited ${seconds}s ago"
+        minutes < 60 -> "Edited ${minutes}m ago"
+        hours < 60 -> "Edited ${hours}h ago"
+        else -> "Edited ${days}d ago"
+    }
+}

@@ -111,7 +111,7 @@ class ResumeViewModel @Inject constructor(
             initialValue = true
         )
 
-    val profilesList = mutableStateOf<List<Pair<String, String>>>(emptyList())
+    val profilesList = mutableStateOf<List<Triple<String, String, Long>>>(emptyList())
     val currentProfileId = mutableStateOf<String?>(null)
 
     init {
@@ -844,6 +844,7 @@ class ResumeViewModel @Inject constructor(
     fun loadProfiles() {
         viewModelScope.launch(dispatcherProvider.io) {
             val profiles = manageProfileUseCase.getProfileList()
+//            val profiles = mutableStateOf<List<Triple<String, String, Long>>>(emptyList())
             withContext(dispatcherProvider.main) {
                 profilesList.value = profiles
 

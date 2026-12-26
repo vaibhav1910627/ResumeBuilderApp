@@ -73,6 +73,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalFocusManager
+import com.example.myresumeapp.data.model.formatRelativeTime
+
 // Global CompositionLocals so any screen can access the drawer state automatically
 val LocalDrawerState = compositionLocalOf<DrawerState?> { null }
 val LocalCoroutineScope = compositionLocalOf<CoroutineScope?> { null }
@@ -88,7 +90,7 @@ val LocalIsSynced = compositionLocalOf<Boolean> { true }
 
 val LocalUse3DCarousel = compositionLocalOf<Boolean> { true }
 
-val LocalProfiles = compositionLocalOf<List<Pair<String, String>>> { emptyList() }
+val LocalProfiles = compositionLocalOf<List<Triple<String, String, Long>>> { emptyList() }
 val LocalCurrentProfileId = compositionLocalOf<String?> { null }
 val LocalOnSwitchProfile = compositionLocalOf<((String) -> Unit)?> { null }
 val LocalOnCreateProfile = compositionLocalOf<((String) -> Unit)?> { null }
@@ -294,7 +296,7 @@ val profileAvatars = listOf(
     R.drawable.frog,
     R.drawable.beaver,
 
-)
+    )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -327,7 +329,6 @@ fun ResumeTopAppBar(
     val resumeViewModel = LocalResumeViewModel.current
 
 
-
 //    val LocalUse3DCarousel = compositionLocalOf<Boolean> { true }
     Column(
         modifier = Modifier
@@ -343,7 +344,7 @@ fun ResumeTopAppBar(
                             focusManager.clearFocus()
                             onStepsSelected(targetIndex)
                         },
-                        onAutofillClick = {resumeViewModel?.autofillSampleData()},
+                        onAutofillClick = { resumeViewModel?.autofillSampleData() },
                         onMenuClick = {
                             if (drawerState != null && scope != null) {
                                 scope.launch { drawerState.open() }
@@ -444,8 +445,10 @@ fun ResumeTopAppBar(
                 val coroutineScope = rememberCoroutineScope()
                 var hasDragged by remember { mutableStateOf(false) }
 
-                val activeIndex = profiles.indexOfFirst { it.first == activeProfileId }.coerceAtLeast(0)
-                val activeAvatarRes = profileAvatars.getOrNull(activeIndex % profileAvatars.size) ?: R.drawable.defaultprofile
+                val activeIndex =
+                    profiles.indexOfFirst { it.first == activeProfileId }.coerceAtLeast(0)
+                val activeAvatarRes = profileAvatars.getOrNull(activeIndex % profileAvatars.size)
+                    ?: R.drawable.defaultprofile
 
 
                 LaunchedEffect(activeProfileId) {
@@ -613,7 +616,7 @@ fun ResumeTopAppBar(
 @Composable
 fun ProfilePopupCard(
     onDismiss: () -> Unit,
-    profiles: List<Pair<String, String>>,
+    profiles: List<Triple<String, String, Long>>,
     onSwitchProfile: (String) -> Unit,
     onCreateProfile: (String) -> Unit,
     onDeleteProfile: (String) -> Unit,
@@ -659,7 +662,10 @@ fun ProfilePopupCard(
                     modifier = Modifier.heightIn(max = 200.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    itemsIndexed(profiles) {index, (id, name) ->
+                    itemsIndexed(profiles) { index, profile ->
+                        val id = profile.first
+                        val name = profile.second
+                        val updatedAt = profile.third
                         val isSelected = id == activeProfileId
                         val avatarRes = profileAvatars[index % profileAvatars.size]
                         Row(
@@ -694,9 +700,16 @@ fun ProfilePopupCard(
 //                                    tint = MaterialTheme.colorScheme.primary
 //                                )
 
-
-                                Text(text = name, fontWeight = FontWeight.Medium)
-
+                                Column {
+                                    Text(text = name, fontWeight = FontWeight.Medium)
+                                    Text(
+                                        text = formatRelativeTime(updatedAt),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                            alpha = 0.7f
+                                        )
+                                    )
+                                }
                             }
                             if (profiles.size > 1) {
                                 IconButton(
