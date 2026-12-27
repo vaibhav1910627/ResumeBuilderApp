@@ -814,11 +814,12 @@ fun ProfilePopupCard(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        if (newProfileTitle.isNotBlank()) {
+                        val finalTitle = newProfileTitle.trim().ifEmpty {
+                            "Resume Profile #${profiles.size + 1}"
+                        }
                             onCreateProfile(newProfileTitle)
                             newProfileTitle = ""
                             showAddDialog = false
-                        }
                     }
                 ) {
                     Text("Create")
