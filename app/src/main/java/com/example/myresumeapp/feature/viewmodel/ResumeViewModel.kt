@@ -474,6 +474,24 @@ class ResumeViewModel @Inject constructor(
     }
 
 
+    fun duplicateProfile(id: String) {
+        viewModelScope.launch(dispatcherProvider.io) {
+            val original = manageProfileUseCase.getProfile(id) ?: return@launch
+            val currentName = original.personal.name.ifBlank { "Resume" }
+            val newProfile = manageProfileUseCase.createProfile("$currentName (Copy)")
+            val duplicatedData = original.copy(
+                id = newProfile.id,
+                updatedAt = System.currentTimeMillis()
+            )
+            resumeRepository.createOrUpdate(duplicatedData, null)
+            withContext(dispatcherProvider.main) {
+                internalUiState.value = internalUiState.value.copy(resume = duplicatedData)
+                currentProfileId.value = newProfile.id
+                loadProfiles()
+            }
+        }
+    }
+
     fun deleteProfile(id: String) {
         viewModelScope.launch(dispatcherProvider.io) {
             resumeRepository.deleteProfile(id)
