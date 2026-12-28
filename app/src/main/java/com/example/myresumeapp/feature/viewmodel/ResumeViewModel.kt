@@ -480,7 +480,7 @@ class ResumeViewModel @Inject constructor(
             val remainingProfiles = resumeRepository.getAllProfiles()
             withContext(dispatcherProvider.main) {
                 profilesList.value = remainingProfiles.map {
-                    it.first to (it.second.personal.name.ifBlank { "Untitled Resume" })
+                    Triple(it.first, it.second.personal.name.ifBlank { "Untitled Resume" }, it.second.updatedAt)
                 }
 
                 if (internalUiState.value.resume.id == id) {
