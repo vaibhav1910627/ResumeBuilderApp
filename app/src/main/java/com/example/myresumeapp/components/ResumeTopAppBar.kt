@@ -610,9 +610,10 @@ fun ResumeTopAppBar(
                 }
             }
         )
+
         if (!use3DCarousel && currentStepIndex != null && onStepsSelected != null) {
 //
-            if (use3DCarousel) {
+//            if (!use3DCarousel) {
 
                 SpringStepVolumeBar(
                     currentStep = currentStepIndex,
@@ -620,16 +621,15 @@ fun ResumeTopAppBar(
                     onStepsSelected = onStepsSelected
                 )
             }
+
+            if (showTemplatePickerSheet && resumeViewModel != null) {
+                TemplatePickerBottomSheet(
+                    resumeViewModel = resumeViewModel,
+                    onDismiss = { showTemplatePickerSheet = false }
+                )
+            }
         }
     }
-
-    if (showTemplatePickerSheet && resumeViewModel != null) {
-        TemplatePickerBottomSheet(
-            resumeViewModel = resumeViewModel,
-            onDismiss = { showTemplatePickerSheet = false }
-        )
-    }
-}
 
 //            Spacer(modifier = Modifier.height(2.dp))
 //            StepProgressLine(progress = currentProgress)
