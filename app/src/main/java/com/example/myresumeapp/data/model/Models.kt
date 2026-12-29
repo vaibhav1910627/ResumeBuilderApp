@@ -2,9 +2,11 @@ package com.example.myresumeapp.data.model
 
 import android.net.Uri
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
 import java.io.Serializable
 import com.google.gson.annotations.SerializedName
 import com.google.firebase.database.PropertyName
+import okhttp3.internal.http2.Header
 
 @Immutable
 data class Signup(
@@ -247,5 +249,100 @@ fun formatRelativeTime(timeStamp: Long): String {
         minutes < 60 -> "Edited ${minutes}m ago"
         hours < 60 -> "Edited ${hours}h ago"
         else -> "Edited ${days}d ago"
+    }
+}
+
+//this section is for templates
+
+enum class LayoutStructure(val displayName: String) {
+    SINGLE_COLUMN("Single Column"),
+    TWO_COLUMN_LEFT_SIDEBAR("Left Sidebar"),
+    TWO_COLUMN_RIGHT_SIDEBAR("Right Sidebar"),
+    TOP_BANNER("Top Banner"),
+    COMPACT_GRID("Compact Grid")
+}
+
+enum class HeaderStyle(val displayName: String) {
+    CLASSIC_CENTERED("Classic Centered"),
+    DARK_BANNER("Dark Banner"),
+    AVATAR_LEFT("Avatar Left"),
+    LEFT_ACCENT_LINE("Left Accent Line"),
+    MINIMAL("Minimal")
+}
+
+enum class ColorTheme(
+    val displayName: String,
+    val primaryColor: Color,
+    val secondaryColor: Color,
+    val backgroundColor: Color,
+    val textColor: Color,
+    val accentColor: Color
+) {
+    NAVY("Navy", Color(0xFF18365D), Color(0xFF4A777A), Color(0xFFFFFFFF), Color(0xFF1A1A1A), Color(0xFF2B547E)),
+    SLATE("Slate", Color(0xFF334155), Color(0xFF64748B), Color(0xFFF8FAFC), Color(0xFF0F172A), Color(0xFF475569)),
+    EMERALD("Emerald", Color(0xFF065F46), Color(0xFF10B981), Color(0xFFF0FDF4), Color(0xFF064E3B), Color(0xFF059669)),
+    CRIMSON("Crimson", Color(0xFF991B1B), Color(0xFFEF4444), Color(0xFFFEF2F2), Color(0xFF7F1D1D), Color(0xFFDC2626)),
+    CORPORATE_BLUE("Corporate Blue", Color(0xFF0D47A1), Color(0xFF1976D2), Color(0xFFFAFAFA), Color(0xFF212121), Color(0xFF42A5F5)),
+    MONOCHROME_DARK("Monochrome Dark", Color(0xFF18181B), Color(0xFF3F3F46), Color(0xFFFFFFFF), Color(0xFF09090B), Color(0xFF71717A))
+}
+
+enum class DividerStyle(val displayName: String) {
+    SOLID_LINE("Solid Line"),
+    DoUBLE_LINE("Double Line"),
+    PILL_HEADER("Pill Header"),
+    LEFT_ACCENT_STRIP("Left Accent Strip")
+}
+
+@Immutable
+data class PresetTemplate(
+    val name: String,
+    val config: TemplateConfig
+): Serializable
+
+@Immutable
+data class TemplateConfig(
+    val layoutStructure: LayoutStructure = LayoutStructure.SINGLE_COLUMN,
+    val headerStyle: HeaderStyle = HeaderStyle.CLASSIC_CENTERED,
+    val colorTheme: ColorTheme = ColorTheme.CORPORATE_BLUE,
+    val dividerStyle: DividerStyle = DividerStyle.SOLID_LINE
+): Serializable {
+
+    fun toStyleString(): String{
+        return "${layoutStructure.name}|${headerStyle.name}|${colorTheme.name}|${dividerStyle.name}"
+    }
+
+    companion object {
+        val PRESETS = listOf(
+            PresetTemplate("Classic", TemplateConfig(LayoutStructure.SINGLE_COLUMN, HeaderStyle.CLASSIC_CENTERED, ColorTheme.CORPORATE_BLUE, DividerStyle.SOLID_LINE)),
+            PresetTemplate("Modern", TemplateConfig(LayoutStructure.SINGLE_COLUMN, HeaderStyle.LEFT_ACCENT_LINE, ColorTheme.SLATE, DividerStyle.LEFT_ACCENT_STRIP)),
+            PresetTemplate("Executive", TemplateConfig(LayoutStructure.TOP_BANNER, HeaderStyle.DARK_BANNER, ColorTheme.NAVY, DividerStyle.DoUBLE_LINE)),
+            PresetTemplate("Minimal", TemplateConfig(LayoutStructure.SINGLE_COLUMN, HeaderStyle.MINIMAL, ColorTheme.MONOCHROME_DARK, DividerStyle.SOLID_LINE)),
+            PresetTemplate("Emerald Sidebar", TemplateConfig(LayoutStructure.TWO_COLUMN_LEFT_SIDEBAR, HeaderStyle.AVATAR_LEFT, ColorTheme.EMERALD, DividerStyle.PILL_HEADER)),
+            PresetTemplate("Crimson Banner", TemplateConfig(LayoutStructure.TOP_BANNER, HeaderStyle.DARK_BANNER, ColorTheme.CRIMSON, DividerStyle.SOLID_LINE)),
+            PresetTemplate("Tech Right Sidebar", TemplateConfig(LayoutStructure.TWO_COLUMN_RIGHT_SIDEBAR, HeaderStyle.LEFT_ACCENT_LINE, ColorTheme.CORPORATE_BLUE, DividerStyle.LEFT_ACCENT_STRIP)),
+            PresetTemplate("Compact Grid", TemplateConfig(LayoutStructure.COMPACT_GRID, HeaderStyle.CLASSIC_CENTERED, ColorTheme.SLATE, DividerStyle.PILL_HEADER))
+
+        )
+
+        fun fromStyleString(style: String): TemplateConfig {
+            if (style.isBlank()) return PRESETS[0].config
+
+            PRESETS.firstOrNull { it.name.equals(style, ignoreCase = true) }?.let {return it.config }
+
+            val parts = style.split("|")
+            if (parts.size == 4) {
+                return try {
+                    TemplateConfig(
+                        layoutStructure = LayoutStructure.valueOf(parts[0]),
+                        headerStyle = HeaderStyle.valueOf(parts[1]),
+                        colorTheme = ColorTheme.valueOf(parts[2]),
+                        dividerStyle = DividerStyle.valueOf(parts[3])
+                    )
+                } catch (e: Exception) {
+                    PRESETS[0].config
+                }
+            }
+            return PRESETS[0].config
+        }
     }
 }

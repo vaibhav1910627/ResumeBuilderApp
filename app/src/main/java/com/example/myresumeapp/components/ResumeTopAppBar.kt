@@ -39,6 +39,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.outlined.AccountCircle
@@ -79,7 +80,7 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalFocusManager
 import com.example.myresumeapp.data.model.formatRelativeTime
 
-// Global CompositionLocals so any screen can access the drawer state automatically
+// any screen can access the drawer state automatically
 val LocalDrawerState = compositionLocalOf<DrawerState?> { null }
 val LocalCoroutineScope = compositionLocalOf<CoroutineScope?> { null }
 
@@ -191,6 +192,7 @@ fun SpringStepVolumeBar(
                 .clip(CircleShape)
                 .background(Color.DarkGray.copy(alpha = 0.35f))
         )
+
         //active volume fill
         val fillWidth = this@BoxWithConstraints.maxWidth
         Box(
@@ -200,6 +202,7 @@ fun SpringStepVolumeBar(
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.primary)
         )
+
         //step dots
         Row(
             modifier = Modifier
@@ -222,7 +225,7 @@ fun SpringStepVolumeBar(
                 )
             }
         }
-        //vetical stopper thumb
+        //vertical stopper thumb
 //        val thumbX = (this@BoxWithConstraints.maxWidth * animatableFraction.value) - 6.dp
         val thumbWidth = 40.dp
         val dotSize = 7.dp
@@ -316,6 +319,7 @@ fun ResumeTopAppBar(
     val scope = LocalCoroutineScope.current
 
 
+    var showTemplatePickerSheet by remember { mutableStateOf(false) }
     val LocalOnPreviewClick = compositionLocalOf<(() -> Unit)?> { null }
     val LocalOnClearClick = compositionLocalOf<(() -> Unit)?> { null }
 
@@ -388,6 +392,14 @@ fun ResumeTopAppBar(
                 val isSynced = LocalIsSynced.current
                 val syncColor = if (isSynced) Color(0xFF10B981) else Color(0xFFF59E0B)
                 val syncText = if (isSynced) "Synced" else "Pending"
+
+                IconButton(onClick = { showTemplatePickerSheet = true }) {
+                    Icon(
+                        imageVector = Icons.Default.Palette,
+                        contentDescription = "Resume Template Engine",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
 
                 Surface(
 //                    color = syncColor.copy(alpha = 0.15f),
@@ -611,6 +623,12 @@ fun ResumeTopAppBar(
         }
     }
 
+    if (showTemplatePickerSheet && resumeViewModel != null) {
+        TemplatePickerBottomSheet(
+            resumeViewModel = resumeViewModel,
+            onDismiss = { showTemplatePickerSheet = false }
+        )
+    }
 }
 
 //            Spacer(modifier = Modifier.height(2.dp))
@@ -903,7 +921,6 @@ fun ResumeTopAppBarPreview() {
         val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
         val scope = rememberCoroutineScope()
 
-        // 👈 Provide composition locals so drawer icon, ATS score, and steps render in preview
         CompositionLocalProvider(
             LocalDrawerState provides drawerState,
             LocalCoroutineScope provides scope,
