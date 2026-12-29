@@ -2,7 +2,7 @@
 
 [![Android CI/CD](https://github.com/vaibhav1910627/ResumeBuilderApp/actions/workflows/android.yml/badge.svg)](https://github.com/vaibhav1910627/ResumeBuilderApp/actions/workflows/android.yml)
 
-A modern, native Android application built with **Kotlin**, **Jetpack Compose**, and **Dagger Hilt** featuring **Multiple Resume Profiles (Draft Manager)**, an **ATS Resume Completeness Engine**, **Spring-Physics Step Bar**, **Auth Theme**, **3D Hedgehog Mascot**, **Android 15 Edge-to-Edge Insets**, **Offline-First Architecture (Room Database v2 + WorkManager)**, **Home Screen Glance Widget**, **Compose UI Testing**, **Multi-Style Templates**, **Inline Card Editing**, **Custom Sections**, **LaTeX-Driven Resume Building**, and an automated **CI/CD Pipeline (GitHub Actions)**. Allows users to create, preview, and export professional resumes as formatted PDFs, with automatic background synchronization to **Firebase**.
+A modern, native Android application built with **Kotlin**, **Jetpack Compose**, and **Dagger Hilt** featuring **Multiple Resume Profiles (Draft Manager)**, an **ATS Resume Completeness Engine**, **Dynamic Resume Template Engine (600+ Variations & Real-Time Template Picker Bottom Sheet)**, **Spring-Physics Step Bar**, **Auth Theme**, **3D Hedgehog Mascot**, **Android 15 Edge-to-Edge Insets**, **Offline-First Architecture (Room Database v2 + WorkManager)**, **Home Screen Glance Widget**, **Compose UI Testing**, **Inline Card Editing**, **Custom Sections**, **LaTeX-Driven Resume Building**, and an automated **CI/CD Pipeline (GitHub Actions)**. Allows users to create, preview, and export professional resumes as formatted PDFs, with automatic background synchronization to **Firebase**.
 
 ---
 
@@ -32,7 +32,7 @@ A modern, native Android application built with **Kotlin**, **Jetpack Compose**,
 
 - **Multiple Resume Profiles (Draft Manager)**: Create, manage, rename, and switch between multiple resume profiles seamlessly from the navigation drawer with Room Database persistence.
 - **Build Mode Selection (Form vs. LaTeX)**: Right after login, signup, or guest mode, choose between the **Standard Form Builder** (guided UI with instant preview) and **LaTeX-Driven Building** (raw LaTeX code editor & PDF compilation).
-- **Multi-Style & Inline Editable Templates**: Instantly switch between **Classic**, **Modern**, **Executive**, and **Minimal** resume visual styles using live preview chips, and toggle Edit Mode on the preview card to edit fields directly inline via borderless `BasicTextField`s.
+- **Dynamic Resume Template Engine & Real-Time Template Picker**: Dynamic `TemplateConfig` architecture combining 5 Layout Architectures (*Single Column, Two-Column Left/Right Sidebars, Top Banner, Compact Grid*), 5 Header Styles (*Classic Centered, Dark Banner, Avatar Left, Left Accent Line, Minimal*), 6 Color Themes (*Navy, Slate, Emerald, Crimson, Corporate Blue, Monochrome Dark*), and 4 Divider Styles (*Solid Line, Double Line, Pill Header, Left Accent Strip*), producing over 600 dynamic template variations accessible live from any editor screen via a `ModalBottomSheet` with curated presets and customizer filter chips. Toggle Edit Mode on the preview card to edit fields directly inline via borderless `BasicTextField`s.
 - **Material 3 Segmented Link Switcher**: Clean M3 `SingleChoiceSegmentedButtonRow` for managing GitHub, LinkedIn, and Portfolio profile links.
 - **Custom Sections & Fields**: Create user-defined custom sections (e.g., *Publications, Volunteer Work, Hobbies*) with custom label-value pairs.
 - **LaTeX Resume Editor**: Dedicated code editor screen for writing, copying, and compiling raw LaTeX source code.
@@ -84,8 +84,9 @@ com.example.myresumeapp/
 ├── components/                 # Global UI components
 │   ├── AtsScoreBottomSheet.kt  # ATS score completeness bottom sheet
 │   ├── HedgehogMascot.kt       # 3D animated hedgehog mascot
-│   ├── ResumeCard.kt           # Paper-style resume document preview
-│   └── ResumeTopAppBar.kt      # TopBar with ATS chip & SpringStepBar
+│   ├── ResumeCard.kt           # Dynamic template & paper-style resume renderer
+│   ├── ResumeTopAppBar.kt      # TopBar with Palette icon button, ATS chip & SpringStepBar
+│   └── TemplatePickerBottomSheet.kt # Real-time template picker & element customizer
 ├── core/                       # Shared utilities, theme, and DI modules
 │   ├── di/                     # Hilt Modules (AppModule)
 │   ├── theme/                  # Material 3 Color, Theme, and Typography
