@@ -68,9 +68,12 @@ fun DynamicResumeLayout(
     config: TemplateConfig,
     modifier: Modifier = Modifier,
     isEditing: Boolean = false,
+    isMiniature: Boolean = false,
     onUpdateResume: (ResumeData) -> Unit = {}
 ) {
     val theme = config.colorTheme
+    val contentPadding = if (isMiniature) 6.dp else 16.dp
+    val sidebarPadding = if (isMiniature) 6.dp else 12.dp
 
     Card(
         modifier = modifier,
@@ -85,6 +88,7 @@ fun DynamicResumeLayout(
                 resume = resume,
                 config = config,
                 isEditing = isEditing,
+                isMiniature = isMiniature,
                 onUpdateResume = onUpdateResume
             )
 
@@ -103,33 +107,34 @@ fun DynamicResumeLayout(
                                 .weight(0.38f)
                                 .background(
                                     theme.primaryColor.copy(alpha = 0.05f),
-                                    shape = RoundedCornerShape(8.dp)
+                                    shape = RoundedCornerShape(6.dp)
                                 )
-                                .padding(12.dp)
+                                .padding(sidebarPadding)
                         ) {
-                            SidebarContent(resume, config, isEditing, onUpdateResume)
+                            SidebarContent(resume, config, isEditing, isMiniature, onUpdateResume)
                         }
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(if (isMiniature) 6.dp else 12.dp))
 
                         // Right Main Column
                         Column(modifier = Modifier.weight(0.62f)) {
-                            MainContent(resume, config, isEditing, onUpdateResume)
+                            MainContent(resume, config, isEditing, isMiniature, onUpdateResume)
                         }
                     }
                 }
+
                 LayoutStructure.TWO_COLUMN_RIGHT_SIDEBAR -> {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp)
+                            .padding(contentPadding)
                     ) {
                         // Left Main Column
                         Column(modifier = Modifier.weight(0.62f)) {
-                            MainContent(resume, config, isEditing, onUpdateResume)
+                            MainContent(resume, config, isEditing, isMiniature, onUpdateResume)
                         }
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(if (isMiniature) 6.dp else 12.dp))
 
                         // Right Sidebar
                         Column(
@@ -137,29 +142,29 @@ fun DynamicResumeLayout(
                                 .weight(0.38f)
                                 .background(
                                     theme.primaryColor.copy(alpha = 0.05f),
-                                    shape = RoundedCornerShape(8.dp)
+                                    shape = RoundedCornerShape(6.dp)
                                 )
-                                .padding(12.dp)
+                                .padding(sidebarPadding)
                         ) {
-                            SidebarContent(resume, config, isEditing, onUpdateResume)
+                            SidebarContent(resume, config, isEditing, isMiniature, onUpdateResume)
                         }
                     }
                 }
-                LayoutStructure.COMPACT_GRID -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                    ) {
-                        MainContent(resume, config, isEditing, onUpdateResume)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                SidebarContent(resume, config, isEditing, onUpdateResume)
-                            }
-                        }
-                    }
-                }
+//                else -> { /*LayoutStructure.COMPACT_GRID -> {*/
+//                    Column(
+//                        modifier = Modifier
+//                            .fillMaxWidth()
+//                            .padding(contentPadding)
+//                    ) {
+//                        MainContent(resume, config, isEditing, onUpdateResume)
+//                        Spacer(modifier = Modifier.height(8.dp))
+//                        Row(modifier = Modifier.fillMaxWidth()) {
+//                            Column(modifier = Modifier.weight(1f)) {
+//                                SidebarContent(resume, config, isEditing, onUpdateResume)
+//                            }
+//                        }
+//                    }
+//                }
                 else -> {
 
                     Column(
@@ -167,9 +172,9 @@ fun DynamicResumeLayout(
                             .fillMaxWidth()
                             .padding(16.dp)
                     ) {
-                        MainContent(resume, config, isEditing, onUpdateResume)
+                        MainContent(resume, config, isEditing, isMiniature, onUpdateResume)
                         Spacer(modifier = Modifier.height(12.dp))
-                        SidebarContent(resume, config, isEditing, onUpdateResume)
+                        SidebarContent(resume, config, isEditing, isMiniature, onUpdateResume)
                     }
                 }
             }
@@ -184,6 +189,7 @@ private fun DynamicHeaderSection(
     resume: ResumeData,
     config: TemplateConfig,
     isEditing: Boolean = false,
+    isMiniature: Boolean = false,
     onUpdateResume: (ResumeData) -> Unit = {}
 ) {
     val theme = config.colorTheme
@@ -206,7 +212,10 @@ private fun DynamicHeaderSection(
                     .background(theme.primaryColor)
                     .padding(20.dp)
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Text(
                         text = resume.personal.name.ifBlank { "Your Name" },
                         style = MaterialTheme.typography.titleLarge.copy(
@@ -388,29 +397,45 @@ private fun DynamicHeaderSection(
 @Composable
 private fun DynamicSectionHeader(
     title: String,
-    config: TemplateConfig
+    config: TemplateConfig,
+    isMiniature: Boolean = false
 ) {
     val theme = config.colorTheme
+    val titleStyle = if (isMiniature) {
+        MaterialTheme.typography.labelSmall.copy(
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            color = theme.primaryColor
+        )
+    } else {
+        MaterialTheme.typography.labelLarge.copy(
+            fontWeight = FontWeight.Bold,
+            color = theme.primaryColor,
+            letterSpacing = 1.sp
+        )
+    }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp)
+            .padding(vertical = if (isMiniature) 2.dp else 6.dp)
     ) {
         when (config.dividerStyle) {
             DividerStyle.PILL_HEADER -> {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(if (isMiniature) 4.dp else 12.dp),
                     color = theme.primaryColor,
-                    modifier = Modifier.padding(bottom = 6.dp)
+                    modifier = Modifier.padding(bottom = if (isMiniature) 2.dp else 6.dp)
                 ) {
                     Text(
                         text = title.uppercase(),
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.Bold,
+                        style = titleStyle.copy(
                             color = Color.White
                         ),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(
+                            horizontal = if (isMiniature) 6.dp else 12.dp,
+                            vertical = if (isMiniature) 2.dp else 4.dp
+                        )
                     )
                 }
             }
@@ -418,22 +443,18 @@ private fun DynamicSectionHeader(
             DividerStyle.LEFT_ACCENT_STRIP -> {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(bottom = 6.dp)
+                    modifier = Modifier.padding(bottom = if (isMiniature) 2.dp else 6.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .width(4.dp)
-                            .height(16.dp)
+                            .width(if (isMiniature) 3.dp else 4.dp)
+                            .height(if (isMiniature) 12.dp else 16.dp)
                             .background(theme.primaryColor, shape = RoundedCornerShape(2.dp))
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(if (isMiniature) 4.dp else 8.dp))
                     Text(
                         text = title.uppercase(),
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = theme.primaryColor,
-                            letterSpacing = 1.sp
-                        )
+                        style = titleStyle
                     )
                 }
             }
@@ -441,17 +462,13 @@ private fun DynamicSectionHeader(
             DividerStyle.DoUBLE_LINE -> {
                 Text(
                     text = title.uppercase(),
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = theme.primaryColor,
-                        letterSpacing = 1.sp
-                    )
+                    style = titleStyle
                 )
-                Spacer(modifier = Modifier.height(2.dp))
-                HorizontalDivider(color = theme.secondaryColor, thickness = 2.dp)
-                Spacer(modifier = Modifier.height(2.dp))
-                HorizontalDivider(color = theme.secondaryColor.copy(alpha = 0.5f), thickness = 1.dp)
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(1.dp))
+                HorizontalDivider(color = theme.secondaryColor, thickness = 1.dp)
+//                Spacer(modifier = Modifier.height(2.dp))
+//                HorizontalDivider(color = theme.secondaryColor.copy(alpha = 0.5f), thickness = 1.dp)
+                Spacer(modifier = Modifier.height(if (isMiniature) 2.dp else 6.dp))
             }
 
             else -> {
@@ -473,13 +490,13 @@ private fun DynamicSectionHeader(
 }
 
 
-
 // main and sidebar
 @Composable
 private fun MainContent(
     resume: ResumeData,
     config: TemplateConfig,
     isEditing: Boolean = false,
+    isMiniature: Boolean = false,
     onUpdateResume: (ResumeData) -> Unit = {}
 ) {
     val theme = config.colorTheme
@@ -572,9 +589,16 @@ private fun SidebarContent(
     resume: ResumeData,
     config: TemplateConfig,
     isEditing: Boolean = false,
+    isMiniature: Boolean = false,
     onUpdateResume: (ResumeData) -> Unit = {}
 ) {
     val theme = config.colorTheme
+    val bodyStyle =
+        if (isMiniature) MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp) else MaterialTheme.typography.bodySmall
+    val titleStyle = if (isMiniature) MaterialTheme.typography.labelSmall.copy(
+        fontSize = 9.sp,
+        fontWeight = FontWeight.Bold
+    ) else MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
 
     // Technical Skills
     val progLangs = resume.skills.map { it.skill }.filter { it.isNotBlank() }
@@ -582,48 +606,67 @@ private fun SidebarContent(
     val tools = resume.skills3.map { it.skill3 }.filter { it.isNotBlank() }
 
     if (progLangs.isNotEmpty() || frameworks.isNotEmpty() || tools.isNotEmpty()) {
-        DynamicSectionHeader("Skills", config)
+        DynamicSectionHeader("Skills", config, isMiniature)
         if (progLangs.isNotEmpty()) {
-            Text("Languages: ${progLangs.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = theme.textColor)
+            Text(
+                "Languages: ${progLangs.joinToString(", ")}",
+                style = bodyStyle,
+                color = theme.textColor
+            )
         }
         if (frameworks.isNotEmpty()) {
-            Text("Frameworks: ${frameworks.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = theme.textColor)
+            Text(
+                "Frameworks: ${frameworks.joinToString(", ")}",
+                style = bodyStyle,
+                color = theme.textColor
+            )
         }
         if (tools.isNotEmpty()) {
-            Text("Tools: ${tools.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = theme.textColor)
+            Text(
+                "Tools: ${tools.joinToString(", ")}",
+                style = bodyStyle,
+                color = theme.textColor
+            )
         }
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(if (isMiniature) 4.dp else 10.dp))
     }
 
     // Education
-    val validEdu = resume.higherEducation.filter { it.degree.isNotBlank() || it.institution.isNotBlank() }
+    val validEdu =
+        resume.higherEducation.filter { it.degree.isNotBlank() || it.institution.isNotBlank() }
     if (validEdu.isNotEmpty()) {
-        DynamicSectionHeader("Education", config)
+        DynamicSectionHeader("Education", config, isMiniature)
         validEdu.forEach { edu ->
             Text(
-                text = "${edu.degree} - ${edu.institution}",
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Bold,
+                text = if (isMiniature && edu.institution.isNotBlank()) edu.degree else "${edu.degree} - ${edu.institution}",
+                style = titleStyle,
                 color = theme.textColor
             )
+            if (isMiniature && edu.institution.isNotBlank()) {
+                Text(
+                    text = edu.institution,
+                    style = bodyStyle,
+                    color = theme.textColor.copy(alpha = 0.7f)
+                )
+            }
             Text(
                 text = "${edu.startYear} - ${edu.endYear}",
-                style = MaterialTheme.typography.bodySmall,
+                style = bodyStyle,
                 color = theme.textColor.copy(alpha = 0.6f)
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(if (isMiniature) 2.dp else 4.dp))
         }
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(if (isMiniature) 4.dp else 10.dp))
     }
 
     // Languages Spoken
     val spokenLangs = resume.language.filter { it.language.isNotBlank() }
     if (spokenLangs.isNotEmpty()) {
-        DynamicSectionHeader("Languages", config)
+        DynamicSectionHeader("Languages", config, isMiniature) // <-- Pass isMiniature
         spokenLangs.forEach { lang ->
             Text(
                 text = "${lang.language} (${lang.proficiency})",
-                style = MaterialTheme.typography.bodySmall,
+                style = bodyStyle,
                 color = theme.textColor
             )
         }
