@@ -4,6 +4,7 @@ package com.example.myresumeapp.feature.viewmodel
 import kotlinx.coroutines.flow.flatMapLatest
 import com.example.myresumeapp.data.repository.ResumeRepository
 import android.app.Application
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
@@ -18,6 +19,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.example.myresumeapp.core.di.DefaultDispatcherProvider
 import com.example.myresumeapp.core.di.DispatcherProvider
+import com.example.myresumeapp.core.utils.ResumeParserUtils
 import com.example.myresumeapp.data.model.Achievements
 import com.example.myresumeapp.data.model.Certificates
 import com.example.myresumeapp.data.model.Experience
@@ -455,6 +457,24 @@ class ResumeViewModel @Inject constructor(
         )
     }
 
+    fun importAndParseResumePdf(context: Context, uri: Uri) {
+        viewModelScope.launch(dispatcherProvider.io) {
+            val extractedText = ResumeParserUtils.extractTextFromPdf(context, uri)
+            if (extractedText.isNotBlank()) {
+                val parsedResume = ResumeParserUtils.parseResumeText(extractedText)
+                withContext(dispatcherProvider.main) {
+                    val updatedResume = parsedResume.copy(
+                        id = internalUiState.value.resume.id,
+                        resumeStyle =  internalUiState.value.resume.resumeStyle
+                    )
+                    updateResumeState(updatedResume)
+                    internalUiState.value = internalUiState.value.copy(
+                        message = "Resume imported and parsed successfully!"
+                    )
+                }
+            }
+        }
+    }
     fun cycleNextProfile() {
         val profiles = profilesList.value
         if (profiles.size <= 1) return
