@@ -167,7 +167,10 @@ val editorRoutes = listOf(
 )
 
 @Composable
-fun AppNavigation(navController: NavHostController = rememberNavController()) {
+fun AppNavigation(navController: NavHostController = rememberNavController(),
+                  themeMode: Int = 0,
+                  onThemeModeChange: (Int) -> Unit = {}
+) {
     val resumeViewModel: ResumeViewModel = hiltViewModel()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -296,7 +299,9 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     saveToRezumeFolder = saveToRezumeFolder,
                     onSaveToRezumeFolderChange = { saveToRezumeFolder = it },
                     enableHaptics = enableHaptics,
-                    onEnableHapticsChange = { enableHaptics = it }
+                    onEnableHapticsChange = { enableHaptics = it },
+                    themeMode = themeMode,
+                    onThemeModeChange = onThemeModeChange
                 )
             }
 
@@ -325,7 +330,10 @@ fun ResumeNavHost(
     saveToRezumeFolder: Boolean,
     onSaveToRezumeFolderChange: (Boolean) -> Unit,
     enableHaptics: Boolean,
-    onEnableHapticsChange: (Boolean) -> Unit
+    onEnableHapticsChange: (Boolean) -> Unit,
+    themeMode: Int = 0,
+    onThemeModeChange: (Int) -> Unit = {}
+
 ) {
     var showAtsSheet by remember { mutableStateOf(false) }
     val atsResult = resumeViewModel.atsScoreResult
@@ -586,10 +594,11 @@ fun ResumeNavHost(
                     saveToRezumeFolder = saveToRezumeFolder,
                     onSaveToRezumeFolderChange = onSaveToRezumeFolderChange,
                     enableHaptics = enableHaptics,
-                    onEnableHapticsChange = onEnableHapticsChange
+                    onEnableHapticsChange = onEnableHapticsChange,
+                    themeMode = themeMode,
+                    onThemeModeChange = onThemeModeChange
                 )
             }
         }
     }
-
 }

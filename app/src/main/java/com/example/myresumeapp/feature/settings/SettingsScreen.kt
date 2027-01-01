@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material.icons.outlined.ViewCarousel
@@ -33,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.glance.layout.Column
 import androidx.glance.layout.Spacer
 import com.example.myresumeapp.components.ResumeTopAppBar
@@ -45,7 +47,9 @@ fun SettingsScreen(
     saveToRezumeFolder: Boolean,
     onSaveToRezumeFolderChange: (Boolean) -> Unit,
     enableHaptics: Boolean,
-    onEnableHapticsChange: (Boolean) -> Unit
+    onEnableHapticsChange: (Boolean) -> Unit,
+    themeMode: Int = 0,
+    onThemeModeChange: (Int) -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -66,6 +70,40 @@ fun SettingsScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                 ) {
                 Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.DarkMode, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("App Theme", style = MaterialTheme.typography.titleMedium)
+                            Text("Choose system, light, or dark appearance", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(14.dp))
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        SegmentedButton(
+                            selected = themeMode == 0,
+                            onClick = { onThemeModeChange(0) },
+                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3)
+                        ) {
+                            Text("System", fontSize = 12.sp)
+                        }
+                        SegmentedButton(
+                            selected = themeMode == 2,
+                            onClick = { onThemeModeChange(2) },
+                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3)
+                        ) {
+                            Text("Light", fontSize = 12.sp)
+                        }
+                        SegmentedButton(
+                            selected = themeMode == 1,
+                            onClick = { onThemeModeChange(1) },
+                            shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3)
+                        ) {
+                            Text("Dark", fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
                     Row(
                         modifier = Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -147,6 +185,5 @@ fun SettingsScreen(
                     )
                 }
             }
-        }
-    }
+
 }
